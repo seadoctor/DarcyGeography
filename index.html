@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TerraAtlas · Year 8 Geography Mastery Studio</title>
+  <meta name="description" content="9-Day KS3 Year 8 Geography Interactive Revision System covering Meteorology & Development.">
+  <meta name="theme-color" content="#16324F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TerraAtlas">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <!-- iPad Portrait / Narrow Screen Top Bar -->
+  <header class="mobile-topbar">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img src="./icon.svg" alt="TerraAtlas" style="width:30px; height:30px; border-radius:8px;">
+      <div>
+        <div style="font-family:var(--font-serif); font-weight:700; font-size:1.05rem; line-height:1.1;">TerraAtlas</div>
+        <div style="font-size:0.68rem; color:#A8C3DA; letter-spacing:0.06em;">YEAR 8 GEOGRAPHY</div>
+      </div>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <button class="lang-toggle-btn js-toggle-cn" style="min-height:34px; padding:4px 10px; font-size:0.76rem;">
+        中 <span class="cn-toggle-state" style="margin-left:4px; font-weight:700; color:#FFE4A8;">ON</span>
+      </button>
+      <span class="pill pill-gold mono" id="mob-readiness-pct">0%</span>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <!-- Desktop & iPad Landscape Side Rail -->
+    <aside class="side-rail" aria-label="Primary Navigation">
+      <div class="brand-lockup">
+        <img src="./icon.svg" alt="TerraAtlas Logo" class="brand-logo">
+        <div>
+          <div class="brand-title">TerraAtlas</div>
+          <div class="brand-sub">Year 8 Geo Studio</div>
+        </div>
+      </div>
+
+      <nav class="nav-list">
+        <button class="nav-btn active" data-nav="dashboard">
+          <span class="nav-icon">🧭</span>
+          <span>9-Day Mission</span>
+          <span class="nav-badge">Plan</span>
+        </button>
+        <button class="nav-btn" data-nav="terms">
+          <span class="nav-icon">🗂️</span>
+          <span>Key Terms Vault</span>
+          <span class="nav-badge">66</span>
+        </button>
+        <button class="nav-btn" data-nav="labs">
+          <span class="nav-icon">🌍</span>
+          <span>Visual Geo-Labs</span>
+          <span class="nav-badge">7</span>
+        </button>
+        <button class="nav-btn" data-nav="practice">
+          <span class="nav-icon">🎯</span>
+          <span>Precision Practice</span>
+          <span class="nav-badge">48+</span>
+        </button>
+        <button class="nav-btn" data-nav="writing">
+          <span class="nav-icon">✍️</span>
+          <span>4–6m Writing</span>
+          <span class="nav-badge">10</span>
+        </button>
+        <button class="nav-btn" data-nav="analytics">
+          <span class="nav-icon">📊</span>
+          <span>Diagnostic Hub</span>
+          <span class="nav-badge" id="nav-badge-mistakes">0</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <div class="rail-stat-row">
+          <span>Exam Readiness</span>
+          <strong class="mono" id="rail-readiness-pct" style="color:#FFE4A8;">0%</strong>
+        </div>
+        <div class="rail-progress-bar">
+          <div class="rail-progress-fill" id="rail-readiness-fill" style="width:0%;"></div>
+        </div>
+        <button class="lang-toggle-btn js-toggle-cn">
+          <span>Bilingual Hints (中文)</span>
+          <strong class="cn-toggle-state" style="color:#FFE4A8;">ON</strong>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Active View Container -->
+    <main class="main-stage" id="main-stage" aria-live="polite"></main>
+  </div>
+
+  <!-- iPad Portrait Bottom Tab Bar -->
+  <nav class="bottom-tabbar" aria-label="Mobile Navigation">
+    <button class="tab-btn active" data-nav="dashboard"><span class="tab-ic">🧭</span><span>Plan</span></button>
+    <button class="tab-btn" data-nav="terms"><span class="tab-ic">🗂️</span><span>Terms</span></button>
+    <button class="tab-btn" data-nav="labs"><span class="tab-ic">🌍</span><span>Labs</span></button>
+    <button class="tab-btn" data-nav="practice"><span class="tab-ic">🎯</span><span>Drill</span></button>
+    <button class="tab-btn" data-nav="writing"><span class="tab-ic">✍️</span><span>Write</span></button>
+    <button class="tab-btn" data-nav="analytics"><span class="tab-ic">📊</span><span>Stats</span></button>
+  </nav>
+
+  <div class="toast" id="app-toast" role="status"></div>
+
+  <!-- Modular Data Layer -->
+  <script src="./data/syllabus.js"></script>
+  <script src="./data/terms.js"></script>
+  <script src="./data/labs.js"></script>
+  <script src="./data/questions.js"></script>
+  <script src="./data/writing.js"></script>
+
+  <!-- Modular Core & View Engines -->
+  <script src="./js/storage.js"></script>
+  <script src="./js/svgs.js"></script>
+  <script src="./js/views-dashboard.js"></script>
+  <script src="./js/views-terms.js"></script>
+  <script src="./js/views-labs.js"></script>
+  <script src="./js/views-practice.js"></script>
+  <script src="./js/views-writing.js"></script>
+  <script src="./js/views-analytics.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
