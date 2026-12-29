@@ -72,7 +72,6 @@
           <div>
             <div class="section-kicker">Selected Mission · Day ${activeDayObj.day} of 9 · ${escapeHtml(activeDayObj.unit)}</div>
             <h2 class="section-title" style="font-size:1.42rem;">${escapeHtml(activeDayObj.title)}</h2>
-            ${state.showCN ? `<div class="cn-hint mt-1">${escapeHtml(activeDayObj.cnTitle)}</div>` : ""}
           </div>
           <div class="flex-wrap">
             <span class="pill pill-navy">${escapeHtml(activeDayObj.lessons)}</span>
@@ -157,7 +156,6 @@
                 </span>
               </div>
               <div class="day-title">${escapeHtml(d.title)}</div>
-              ${state.showCN ? `<div style="font-size:0.8rem; color:#8F610C;">${escapeHtml(d.cnTitle)}</div>` : ""}
               <div class="day-meta">${escapeHtml(d.lessons)}</div>
             </div>
           `;

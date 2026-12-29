@@ -20,8 +20,11 @@
       errBadge.textContent = r.unresolvedMistakes > 0 ? String(r.unresolvedMistakes) : "✓";
     }
 
-    const cnLabels = document.querySelectorAll(".cn-toggle-state");
-    cnLabels.forEach(el => { el.textContent = state.showCN ? "ON" : "OFF"; });
+    const streakEl = document.getElementById("rail-streak-days");
+    if (streakEl) {
+      const days = state.streakDays || 1;
+      streakEl.textContent = days + (days === 1 ? " day" : " days");
+    }
 
     document.querySelectorAll("[data-nav]").forEach(btn => {
       const target = btn.getAttribute("data-nav");
@@ -49,21 +52,9 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function toggleCN() {
-    const Store = window.GeoApp.Store;
-    const state = Store.getState();
-    state.showCN = !state.showCN;
-    Store.saveState();
-    Store.toast(state.showCN ? "Bilingual Chinese hints ON" : "English-only exam mode ON");
-    navigate(currentView);
-  }
-
   function init() {
     document.querySelectorAll("[data-nav]").forEach(btn => {
       btn.addEventListener("click", () => navigate(btn.getAttribute("data-nav")));
-    });
-    document.querySelectorAll(".js-toggle-cn").forEach(btn => {
-      btn.addEventListener("click", toggleCN);
     });
 
     // Register Service Worker for offline iPad PWA support

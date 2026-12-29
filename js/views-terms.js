@@ -123,7 +123,6 @@
                   <div style="text-align:center; padding:18px 0;">
                     <div class="text-muted" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em;">Can you define this term aloud before flipping?</div>
                     <div class="term-word">${escapeHtml(cur.term)}</div>
-                    ${state.showCN ? `<div class="cn-hint">${escapeHtml(cur.cn)}</div>` : ""}
                   </div>
                   <div class="flex-between text-muted text-sm">
                     <span>Tap anywhere on card to flip</span>
@@ -224,14 +223,14 @@
       const terms = (window.GeoApp.TERMS || []).filter(t => {
         const matchUnit = glossaryUnit === "all" || String(t.unit) === glossaryUnit;
         const q = glossaryQuery.trim().toLowerCase();
-        const matchQ = !q || t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q) || t.cn.toLowerCase().includes(q);
+        const matchQ = !q || t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q);
         return matchUnit && matchQ;
       });
 
       bodyHtml = `
         <div class="card">
           <div class="flex-between mb-2">
-            <input type="search" id="glossary-search" value="${escapeHtml(glossaryQuery)}" placeholder="Search terms, definitions, or 中文…" style="flex:1; min-width:220px; min-height:42px; padding:8px 14px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:0.94rem;">
+            <input type="search" id="glossary-search" value="${escapeHtml(glossaryQuery)}" placeholder="Search key terms, definitions, or exam traps…" style="flex:1; min-width:220px; min-height:42px; padding:8px 14px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:0.94rem;">
             <div class="flex-wrap">
               <button class="btn btn-sm ${glossaryUnit==='all'?'btn-primary':'btn-outline'}" data-gu="all">All (${(window.GeoApp.TERMS||[]).length})</button>
               <button class="btn btn-sm ${glossaryUnit==='1'?'btn-primary':'btn-outline'}" data-gu="1">Unit 1</button>
@@ -253,7 +252,6 @@
                       <button class="btn btn-sm btn-ghost" data-speak="${escapeHtml(t.term)}" style="min-height:28px; padding:2px 7px;">🔊</button>
                     </div>
                   </div>
-                  ${state.showCN ? `<div style="font-size:0.8rem; color:#8F610C; margin-bottom:6px;">${escapeHtml(t.cn)}</div>` : ""}
                   <div class="text-sm" style="color:var(--ink-primary); margin-bottom:8px;">${escapeHtml(t.def)}</div>
                   <div class="trap-callout" style="font-size:0.8rem; padding:7px 10px;">⚠️ ${escapeHtml(t.trap)}</div>
                 </div>

@@ -25,9 +25,6 @@
       </div>
     </div>
     <div style="display:flex; align-items:center; gap:8px;">
-      <button class="lang-toggle-btn js-toggle-cn" style="min-height:34px; padding:4px 10px; font-size:0.76rem;">
-        中 <span class="cn-toggle-state" style="margin-left:4px; font-weight:700; color:#FFE4A8;">ON</span>
-      </button>
       <span class="pill pill-gold mono" id="mob-readiness-pct">0%</span>
     </div>
   </header>
@@ -84,10 +81,10 @@
         <div class="rail-progress-bar">
           <div class="rail-progress-fill" id="rail-readiness-fill" style="width:0%;"></div>
         </div>
-        <button class="lang-toggle-btn js-toggle-cn">
-          <span>Bilingual Hints (中文)</span>
-          <strong class="cn-toggle-state" style="color:#FFE4A8;">ON</strong>
-        </button>
+        <div class="rail-stat-row" style="padding-top:4px;">
+          <span>Study Streak</span>
+          <strong class="mono" id="rail-streak-days" style="color:#4FD1A5;">1 day</strong>
+        </div>
       </div>
     </aside>
 

@@ -7,7 +7,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "The day-to-day, short-term state of the atmosphere in a specific place (e.g., today's rain, wind, or sunshine).",
-    "cn": "天气（某一地区短期、逐日变化的大气状况）",
     "example": "London had sunny weather this morning followed by afternoon showers.",
     "trap": "Do not confuse with Climate (long-term average over 30+ years)."
   },
@@ -18,7 +17,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "The long-term average weather pattern of a place measured over many years (typically 30+ years).",
-    "cn": "气候（一个地区长期的平均天气特征，通常统计30年以上）",
     "example": "The UK has a temperate maritime climate with mild winters and cool summers.",
     "trap": "A single snowy week in winter is weather, not climate change."
   },
@@ -29,7 +27,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "How far north or south a location is from the Equator (0°). Higher latitudes are colder because sunlight spreads over a larger surface area and travels through more atmosphere.",
-    "cn": "纬度（距赤道的南北距离；纬度越高太阳辐射越分散、气温越低）",
     "example": "France is warmer than the UK mainly because it lies at a lower latitude closer to the Equator.",
     "trap": "Remember: HIGH latitude = near the poles (COLD); LOW latitude = near the Equator (HOT)."
   },
@@ -40,7 +37,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "The height of land above sea level. Temperature drops by roughly 1°C for every 100 m rise because air becomes less dense and holds less heat.",
-    "cn": "海拔高度（每升高100米气温约下降1°C，因高空空气稀薄不易保温）",
     "example": "Mount Kilimanjaro has snow at its summit despite sitting near the Equator, and the Alps (>4,000 m) are ~40°C colder than sea level.",
     "trap": "Watch out for the True/False trap: as altitude increases, temperature DECREASES (not increases!)."
   },
@@ -51,7 +47,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "The effect of distance from the sea on temperature. Land heats up and cools down faster than oceans, so inland areas have more extreme hot summers and freezing winters than coastal areas.",
-    "cn": "海陆位置/大陆性（陆地升降温快、海洋慢，因此内陆温差极端、沿海温和）",
     "example": "Although Copenhagen and Moscow share a similar latitude (~55°N), inland Moscow has far colder winters (-10°C) than coastal Copenhagen.",
     "trap": "Always state WHY: 'Land heats up and cools down faster than oceans.'"
   },
@@ -62,7 +57,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "The global system of ocean currents driven by differences in water temperature (thermo-) and salinity/saltiness (-haline) that transfers heat around Earth.",
-    "cn": "温盐环流（由水温与盐度差异驱动的全球大洋输送带，负责热量再分配）",
     "example": "Warm surface water flows northwards in the Atlantic, releasing heat to the air over Western Europe.",
     "trap": "Don't forget both drivers: HEAT (temperature) and SALINITY (salt content)."
   },
@@ -73,7 +67,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "A powerful warm ocean current flowing north-east across the Atlantic from the Gulf of Mexico towards the UK and Western Europe, keeping Britain mild despite its high latitude (~52°N).",
-    "cn": "墨西哥湾暖流（使英国虽处高纬却保持温和气候的关键暖流）",
     "example": "London (52°N) averages 4°C in January thanks to the Gulf Stream, whereas Calgary at 51°N averages -7°C.",
     "trap": "Top exam point for 'Why does the UK have a mild climate?'—pair Gulf Stream with Continentality (island surrounded by sea)."
   },
@@ -84,7 +77,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "Any form of water—rain, snow, sleet, or hail—falling from clouds in the atmosphere to the Earth's surface.",
-    "cn": "降水（包括雨、雪、雨夹雪、冰雹等从云层降落到地面的水分）",
     "example": "High-altitude or polar regions often receive precipitation as snow rather than rain.",
     "trap": "Clouds themselves are NOT water vapour (invisible gas)—they are tiny liquid water droplets or ice crystals formed by condensation!"
   },
@@ -95,7 +87,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "Rainfall formed when moist air is forced to rise over mountains/high ground; it cools, water vapour condenses into clouds, and rain falls on the windward slope, leaving a drier rain shadow on the leeward side.",
-    "cn": "地形雨（湿润气流遇山被迫抬升→冷却→凝结→迎风坡降雨，背风坡形成雨影区）",
     "example": "Prevailing SW Atlantic winds hit mountains in Wales, the Lake District and Western Scotland, making western UK much wetter than eastern UK.",
     "trap": "Must include the 4-step chain: Forced to rise → Cools → Condenses into clouds → Rains."
   },
@@ -106,7 +97,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "Rainfall caused when intense sunlight heats the ground, warming the air above it so it rises rapidly, cools, and condenses into tall storm clouds bringing heavy downpours.",
-    "cn": "对流雨（地表受太阳强烈加热→暖空气迅速上升→冷却凝结→强降雨/雷暴）",
     "example": "Common almost daily in Equatorial rainforests and during hot UK summer afternoons.",
     "trap": "Driven by intense surface HEATING by the Sun, not mountains or colliding air masses."
   },
@@ -117,7 +107,6 @@ window.GeoApp.TERMS = [
     "day": 1,
     "topic": "climate_factors",
     "def": "Rainfall occurring where a warm air mass meets a cold air mass; the lighter warm air is forced to rise over the denser cold air, cooling and condensing to form clouds and rain.",
-    "cn": "锋面雨（冷暖气团相遇，较轻的暖空气被迫爬升到冷空气之上→冷却凝结致雨）",
     "example": "Very frequent in the UK because warm tropical air and cold polar air meet around 50°–60°N.",
     "trap": "Warm air ALWAYS rises OVER cold air because warm air is less dense."
   },
@@ -128,7 +117,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "The weight of air pressing down onto the Earth's surface, measured with a barometer in millibars (mb) or hectopascals (hPa). Standard sea-level pressure is 1013 mb.",
-    "cn": "气压（空气压向地表的重量，用气压计测量，单位 mb/hPa，海平面标准 1013 mb）",
     "example": "A synoptic chart showing 1028 mb indicates a high-pressure system.",
     "trap": "Standard sea-level air pressure is 1013 mb (remember both the instrument: barometer, and unit: mb/hPa)."
   },
@@ -139,7 +127,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "A high-pressure system where cold air sinks (subsides) towards the ground, warming and drying as it descends. Brings settled weather, clear skies, light winds, and widely spaced isobars.",
-    "cn": "反气旋/高压系统（冷空气下沉增温变干→晴朗少云、微风、等压线稀疏）",
     "example": "In summer, UK anticyclones bring heatwaves and morning dew; in winter, they bring freezing nights, frost, and lingering fog.",
     "trap": "High pressure = SINKING air (NOT rising!). Winds blow clockwise around High pressure in the Northern Hemisphere."
   },
@@ -150,7 +137,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "A low-pressure system (<1013–1016 mb) where warm air rises, cools, and condenses to form thick clouds and rain. Shown by closely spaced isobars bringing strong winds and unsettled weather.",
-    "cn": "气旋/低压系统（暖空气上升冷却凝结→多云降雨、强风、等压线密集）",
     "example": "Atlantic depressions regularly sweep across the UK bringing bands of frontal rainfall and gales.",
     "trap": "Low pressure = RISING air → Clouds & Rain. Wind ALWAYS blows from High pressure to Low pressure."
   },
@@ -161,7 +147,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "Lines on a synoptic weather chart joining places of equal atmospheric pressure (measured in mb). Closely packed isobars indicate steep pressure differences and strong winds.",
-    "cn": "等压线（天气图上连接相同气压点的线；线越密风越强，线越疏风越微弱）",
     "example": "Widely spaced isobars around 'HIGH 1032' signal calm, gentle winds.",
     "trap": "Close isobars = STRONG winds; Wide isobars = LIGHT winds."
   },
@@ -172,7 +157,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "The boundary where two different air masses meet. Warm fronts use red semi-circles; cold fronts use blue triangles (moving faster to undercut warm air); mixed fronts become occluded fronts.",
-    "cn": "天气锋面（两个不同气团的交界线：暖锋红半圆、冷锋蓝三角、混合后成锢囚锋）",
     "example": "A cold front moves quicker than a warm front, forcing warm air up rapidly and bringing heavy rain.",
     "trap": "Know all three symbols: Warm = red semi-circles, Cold = blue triangles, Occluded = alternating purple/mixed triangles & semi-circles."
   },
@@ -183,7 +167,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "A large body of air with uniform temperature, humidity, and weather characteristics, named after its source region (Polar/Tropical/Arctic + Maritime over sea / Continental over land).",
-    "cn": "气团（具有均一温度和湿度的大范围空气团；海洋性湿润，大陆性干燥）",
     "example": "The UK has highly variable weather because five different air masses meet over it.",
     "trap": "Decode the name easily: Maritime = wet (over sea), Continental = dry (over land); Polar/Arctic = cold, Tropical = warm."
   },
@@ -194,7 +177,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "A climate type with mild winters, cool summers, small annual temperature range, and rainfall spread throughout the year due to ocean proximity (e.g., the UK).",
-    "cn": "温带海洋性气候（冬暖夏凉、年温差小、全年降水均匀，英国即为此气候）",
     "example": "London averages 4°C in January and 17°C in July with 39–65 mm of rain every month.",
     "trap": "Do not say 'the UK is always freezing or boiling'—maritime means MODERATE / MILD without extremes."
   },
@@ -205,7 +187,6 @@ window.GeoApp.TERMS = [
     "day": 2,
     "topic": "pressure_uk",
     "def": "Because clear skies let sunlight in by day and heat escape at night, summer anticyclones bring heatwaves, high pollen & night dew, while winter anticyclones bring cold sunny days, night frost & lingering fog.",
-    "cn": "夏/冬反气旋差异（少云导致夏季白天酷热热浪、夜间结露；冬季白天干冷、夜间辐射降温结霜起雾）",
     "example": "In winter, light winds and clear skies under an anticyclone cause thick fog that lingers well into the morning.",
     "trap": "Clear skies do NOT mean warm in winter—with no cloud blanket, heat escapes rapidly at night causing frost!"
   },
@@ -216,7 +197,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The uneven heating of Earth's curved surface by the Sun: solar radiation is concentrated over a small area at the Equator (hot) and spread over a much larger area at the poles (cold).",
-    "cn": "太阳辐射差异加热（赤道受热集中、两极分散，是驱动全球大气环流的根本引擎）",
     "example": "Differential heating creates the surplus heat at the Equator that global circulation redistributes toward the poles.",
     "trap": "Explain WHY using Earth's curvature and surface area—don't just say 'the Equator is closer to the Sun' (that is a misconception!)."
   },
@@ -227,7 +207,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The tropical atmospheric circulation cell between 0° and 30° N/S. Intense heat causes air to rise at the Equator (low pressure, heavy rain → rainforests), travel poleward, cool, and sink at 30° N/S (high pressure, dry → hot deserts).",
-    "cn": "哈德莱环流圈（0°–30°N/S：赤道受热上升成雨林，南北纬30°下沉成热带沙漠）",
     "example": "Both the Amazon rainforest (0°) and the Sahara Desert (~23–30°N) are driven by the Hadley Cell.",
     "trap": "Exam favourite! Always link 0° RISING → cooling/condensing → rainforests AND 30° SINKING → dry/no clouds → hot deserts."
   },
@@ -238,7 +217,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The mid-latitude atmospheric cell between 30° and 60° N/S. Crucially, it is NOT driven directly by temperature—it acts like a mechanical cog turned by the Hadley and Polar cells.",
-    "cn": "费雷尔环流圈（30°–60°N/S：并非由温度直接驱动，像齿轮一样被哈德莱和极地环流带动）",
     "example": "Where the Ferrel and Polar cells meet at ~60°N, warm air rises over cold air, bringing wet, changeable weather to the UK.",
     "trap": "Remember the exact Geog Your Memory question: 'Which atmospheric cell is NOT driven by temperature?' → Ferrel Cell!"
   },
@@ -249,7 +227,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The high-latitude atmospheric cell between 60° and 90° N/S. Very cold air sinks at the North and South Poles creating dry high pressure (polar deserts), then flows toward 60° where it warms and rises.",
-    "cn": "极地环流圈（60°–90°N/S：极地冷空气下沉形成高压少雨极地荒漠，流向60°后受热上升）",
     "example": "Antarctica has very low precipitation (e.g., Scott Base 201 mm/yr) because sinking cold air prevents cloud formation.",
     "trap": "Poles are DRY despite being covered in ice—sinking air = high pressure = very little precipitation!"
   },
@@ -260,7 +237,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The deflection of moving air (winds) caused by the Earth's rotation—deflecting winds to the right in the Northern Hemisphere and to the left in the Southern Hemisphere.",
-    "cn": "科里奥利力/地转偏向力（地球自转导致北半球风向右偏、南半球向左偏）",
     "example": "Because of the Coriolis effect, surface winds returning to the Equator curve into NE and SE Trade Winds instead of blowing straight.",
     "trap": "Caused by the Earth's ROTATION (spinning), not gravity or mountains."
   },
@@ -271,7 +247,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "Steady surface winds blowing from the subtropical high-pressure belts at 30° N/S towards the equatorial low-pressure belt (0°), deflected westwards by the Coriolis effect.",
-    "cn": "信风（从南北纬30°高压带吹向赤道低压带的稳定近地面风）",
     "example": "Historically used by sailing ships to cross the Atlantic Ocean reliably.",
     "trap": "Surface winds always flow from HIGH pressure (30°) to LOW pressure (0°)."
   },
@@ -282,7 +257,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "The low-pressure belt of rising air and heavy rain near the Equator where NE and SE trade winds meet. It shifts north (up to ~25°N) in July and south (down to ~20°S) in January following peak solar insolation.",
-    "cn": "赤道辐合带（南北信风汇合上升的暴雨带，随太阳直射点在7月北移、1月南移）",
     "example": "The seasonal movement of the ITCZ creates distinct wet and dry seasons in places like Darwin and Bangkok.",
     "trap": "It moves because of Earth's axial tilt shifting the zone of maximum solar insolation through the year."
   },
@@ -293,7 +267,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "A three-axis chart showing monthly average precipitation as vertical bars and monthly average temperature as a continuous line across all 12 months (J–D).",
-    "cn": "气候图（三轴图表：横轴月份、柱状图降水 mm、折线图气温 °C）",
     "example": "A flat red line near 27°C with tall blue bars all year identifies an Equatorial climate like Singapore.",
     "trap": "Always check BOTH y-axes (mm vs °C) and notice whether peak temperature is in Jul (Northern Hemisphere) or Jan (Southern Hemisphere)!"
   },
@@ -304,7 +277,6 @@ window.GeoApp.TERMS = [
     "day": 3,
     "topic": "circulation_zones",
     "def": "How strongly temperature or rainfall varies between different times of the year (e.g., distinct wet/dry seasons or hot summer/freezing winter contrasts).",
-    "cn": "季节性（一年中气温或降水随季节变化的显著程度）",
     "example": "Darwin has extreme rainfall seasonality (437 mm in Jan vs 1 mm in Jul), whereas London has low rainfall seasonality.",
     "trap": "Quote actual figures (highest month vs lowest month) from the climate graph to earn full marks!"
   },
@@ -315,7 +287,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "A long-term shift in global or regional average weather patterns and temperatures over decades to millions of years.",
-    "cn": "气候变化（全球或区域平均天气模式与气温的长期转变）",
     "example": "Earth's climate has shifted naturally between glacials and interglacials, but is now warming rapidly due to human emissions.",
     "trap": "Never define climate change as 'a hot summer day'—always include 'long-term shift in average weather patterns'."
   },
@@ -326,7 +297,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Glacials are cold periods in Earth's history when glaciers advance and ice sheets grow; Interglacials are warmer periods when glaciers retreat and ice sheets shrink.",
-    "cn": "冰期与间冰期（冰期冰川扩张；间冰期气温升高、冰川退缩，人类目前处于间冰期）",
     "example": "Sediment cores and Antarctic ice cores (Vostok/EPICA) show recurring 41 kyr and 100 kyr glacial-interglacial cycles.",
     "trap": "Don't mix them up: INTER-glacial = warm period IN BETWEEN ice ages."
   },
@@ -337,7 +307,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "A natural process keeping Earth habitable: incoming SHORTWAVE solar radiation warms Earth's surface → Earth releases LONGWAVE radiation → greenhouse gases (CO₂, methane, water vapour) absorb and RE-EMIT energy back to Earth.",
-    "cn": "温室效应精确链条（太阳短波辐射入射→地表释放长波辐射→温室气体吸收并再辐射回地表）",
     "example": "Burning fossil fuels, deforestation and agriculture have STRENGTHENED the natural greenhouse effect, causing global warming.",
     "trap": "EXACT EXAM TRAP: Incoming = SHORTWAVE; Outgoing = LONGWAVE; Gases = RE-EMIT (NOT reflect!); Humans = STRENGTHENED it!"
   },
@@ -348,7 +317,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Caused or produced by human activity (such as burning fossil fuels, deforestation, and intensive agriculture).",
-    "cn": "人为的（由人类活动引发的，如化石燃料燃烧、毁林和农业排放）",
     "example": "Modern volcanic CO₂ emissions equal only about 1% of anthropogenic CO₂ emissions.",
     "trap": "Use this high-level word instead of 'made by people' to boost exam terminology marks."
   },
@@ -359,7 +327,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Three long-term natural variations in Earth's orbit and tilt affecting how much solar energy reaches Earth: Eccentricity (orbit ovalness, ~100,000 yrs), Obliquity (axial tilt 22.1°–24.5°, ~41,000 yrs), and Precession (axis wobble, ~26,000 yrs).",
-    "cn": "米兰科维奇周期（偏心率10万年、地轴倾角4.1万年、岁差摆动2.6万年，引发自然冰期循环）",
     "example": "Greater axial tilt (obliquity) creates hotter summers and colder winters.",
     "trap": "Match each word to its motion: Eccentricity = orbit shape; Obliquity = tilt angle; Precession = spinning-top wobble."
   },
@@ -370,7 +337,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Natural changes in the Sun's energy output. Sunspots are dark patches of high solar activity—more sunspots mean greater solar radiation sent to Earth and warmer temperatures.",
-    "cn": "太阳活动变化/太阳黑子（黑子越多代表太阳活动越剧烈、到达地球的太阳辐射越多）",
     "example": "Periods with very few sunspots in history coincided with cooler European winters.",
     "trap": "Even though sunspots look 'dark', MORE sunspots = MORE solar energy (warmer, not colder!)."
   },
@@ -381,7 +347,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Major explosive eruptions inject ash and sulphur dioxide (SO₂) into the stratosphere; SO₂ reacts with water to form sulphuric acid droplets that reflect incoming sunlight back to space, cooling the planet.",
-    "cn": "火山冷却效应（平流层中的二氧化硫形成硫酸气溶胶反射阳光，导致短期全球降温）",
     "example": "While ash falls out in days/weeks, stratospheric SO₂ aerosols can cool global temperatures for 1–3 years.",
     "trap": "Distinguish volcanic SO₂ (causes COOLING by reflecting sunlight) from volcanic CO₂ (causes warming, but only ~1% of human emissions)."
   },
@@ -392,7 +357,6 @@ window.GeoApp.TERMS = [
     "day": 4,
     "topic": "climate_change",
     "def": "Albedo is the reflectivity of a surface. White ice has high albedo (reflects sunlight); when warming melts ice, darker ocean/land absorbs more heat, causing even faster warming (positive feedback loop).",
-    "cn": "反照率与正反馈（白色冰雪反照率高；融化后深色海面吸收更多热量，加速进一步升温）",
     "example": "Arctic sea-ice loss amplifies warming across northern latitudes via the ice-albedo positive feedback loop.",
     "trap": "In science/geography, 'positive feedback' does NOT mean 'good'—it means a change AMPLIFIES itself!"
   },
@@ -403,7 +367,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "The process of improving the economic (wealth/jobs), social (education/clean water/health), and political (good governance/democracy) quality of life for people in a country.",
-    "cn": "发展（在经济、社会和政治三个维度上持续改善一国居民生活质量的过程）",
     "example": "Development is not just about money; access to clean water and girls' education are equally vital.",
     "trap": "Always mention all THREE pillars: Economic, Social, and Political—and note it is UNEVEN within and between countries."
   },
@@ -414,7 +377,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "The difference in levels of economic wealth and quality of life between the world's most developed and least developed countries (and also between regions inside a single country).",
-    "cn": "发展差距（最发达与最不发达国家之间或一国内部地区间的生活水平落差）",
     "example": "A wide development gap exists between High Income Countries in Europe and Low Income Countries in the Sahel.",
     "trap": "Remember: uneven development happens INSIDE a country too (e.g., luxury apartments next to informal settlements)."
   },
@@ -425,7 +387,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "Skewed judgements when development is measured only through Western capitalist/consumer standards, money-only metrics, outsider-planned projects, or male-focused data ignoring unpaid care work.",
-    "cn": "发展研究中的偏见（仅用西方消费主义/金钱量化标准衡量，忽视本土福祉如不丹国民幸福总值或无偿照护劳动）",
     "example": "Bhutan's Gross National Happiness offers an alternative to purely economic Western models of development.",
     "trap": "Link back to Year 7 Geography: quantitative data often misses local realities like unpaid domestic/care work."
   },
@@ -436,7 +397,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "A 1980s line drawn by economist Willy Brandt splitting the world into the 'Rich North' and 'Poor South'. Now outdated because it treats countries as binary (only rich or poor) and ignores rising economies.",
-    "cn": "南北分界线/勃兰特线（将世界粗暴二分“富裕北方/贫穷南方”，因忽略新兴经济体而已过时）",
     "example": "Australia and New Zealand are in the Southern Hemisphere yet placed in the 'Rich North', while fast-growing Asian economies don't fit 'Poor South'.",
     "trap": "Know BOTH its name (Brandt Line) and why it's criticised (oversimplified binary & outdated)."
   },
@@ -447,7 +407,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "A Cold War political classification: First World (Western capitalist), Second World (communist/socialist states), Third World (non-aligned/former colonies). Now considered rough, outdated, and offensive.",
-    "cn": "第一/二/三世界（冷战时期按政治阵营划分，如今过时且具冒犯性，如无法准确反映印度等快速发展经济体）",
     "example": "Calling India 'Third World' is misleading because it has a rapidly growing economy and advanced tech sector.",
     "trap": "Originally a POLITICAL Cold War grouping, not purely an economic scale."
   },
@@ -458,7 +417,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "Modern World Bank classification based on GNI per capita (updated annually): Low Income Countries (LIC), Middle Income Countries (Lower & Upper MIC), and High Income Countries (HIC, >$14,005).",
-    "cn": "世界银行收入分类（低收入 LIC、中低/中高收入 MIC、高收入 HIC >$14,005，每年按人均GNI动态更新）",
     "example": "China and Brazil are Upper-Middle Income Countries, India is Lower-Middle, and Niger is Low Income.",
     "trap": "Better than Brandt Line because it has 4 tiers and updates every year—but still focuses mainly on income!"
   },
@@ -469,7 +427,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "GDP is the total value of all goods and services produced in a country in one year. GDP per capita divides GDP by the total population to give an average per person.",
-    "cn": "国内生产总值与人均GDP（人均GDP除以总人口，但会掩盖国内贫富差距且不含非正规经济）",
     "example": "GDP per capita allows fairer comparisons between large-population countries (India) and smaller ones (UK), yet hides inequality.",
     "trap": "Always list a LIMITATION: it is an average that hides huge inequality between billionaires and the poor."
   },
@@ -480,7 +437,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "The number of babies who die before reaching their first birthday, expressed per 1,000 live births per year. Falls sharply as healthcare, clean water, and maternal nutrition improve.",
-    "cn": "婴儿死亡率（每1000名活产婴儿中不满1周岁死亡的人数，极敏感反映医疗与卫生水平）",
     "example": "High infant mortality encourages families to have more children so that some survive to adulthood.",
     "trap": "Measured per 1,000 LIVE BIRTHS (not per 1,000 total population!)."
   },
@@ -491,7 +447,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "The average number of years a newborn baby is expected to live if current mortality rates stay the same. Global average rose from under 30 before 1800 to 73 years in 2023.",
-    "cn": "预期寿命（新生儿在当前死亡率下预计存活的平均年数；全球已从1800年前不足30岁升至73岁）",
     "example": "Higher life expectancy reflects better healthcare, sanitation, vaccines, and nutrition (e.g., UK ~81 years).",
     "trap": "Increases as countries develop—do not confuse with Death Rate (which can rise again in Stage 5!)."
   },
@@ -502,7 +457,6 @@ window.GeoApp.TERMS = [
     "day": 5,
     "topic": "dev_indicators",
     "def": "The percentage of the population aged 15 and over who can read and write (including basic numeracy). A vital social indicator linked to skilled jobs and women's empowerment.",
-    "cn": "识字率（15岁及以上具备读写和基础计算能力的人口比例，强力推动社会发展）",
     "example": "High female literacy rates strongly correlate with lower fertility rates and higher household incomes.",
     "trap": "Measures basic reading/writing only—does not show quality of secondary or university education."
   },
@@ -513,7 +467,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "A compound development indicator (scored 0 to 1) combining three dimensions: Long & healthy life (life expectancy), Knowledge (mean & expected years of schooling), and Decent standard of living (GNI per capita PPP$).",
-    "cn": "人类发展指数（0–1复合指标：综合预期寿命、受教育年限与人均GNI三大维度）",
     "example": "HDI is far more reliable than GDP alone because it measures both economic wealth and social wellbeing.",
     "trap": "Know ALL THREE dimensions! Limitation: still excludes political freedom, gender gap, and environmental sustainability."
   },
@@ -524,7 +477,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "The average number of live births per woman over her lifetime. Global fertility fell dramatically from ~5.3 (1960s) to ~2.2–2.3 today due to girls' education, contraception, and higher child survival.",
-    "cn": "总和生育率（每位女性一生平均生育子女数；全球已从5.3骤降至2.2–2.3）",
     "example": "In Hans Rosling's documentary, Bangladesh reduced fertility rapidly through family planning and girls' schooling.",
     "trap": "Do not confuse with Birth Rate (which is births per 1,000 people per year)."
   },
@@ -535,7 +487,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "A 5-stage model showing how a country's Birth Rate, Death Rate, and Total Population change over time as it develops economically and socially.",
-    "cn": "人口转变模型（1–5阶段描述国家发展过程中出生率、死亡率与总人口的演变规律）",
     "example": "Niger (Stage 2) has rapid growth; India (Stage 3) is slowing; UK (Stage 4) is stable; Japan & Germany (Stage 5) face natural decline.",
     "trap": "In Stage 2, population explodes NOT because birth rates rise, but because DEATH RATES fall rapidly while birth rates stay high!"
   },
@@ -546,7 +497,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "The change in population caused by births and deaths (ignoring migration), calculated as: Natural Increase = Birth Rate − Death Rate (per 1,000 people). Negative values mean Natural Decrease.",
-    "cn": "人口自然增长/减少（计算公式：出生率 − 死亡率；负值即为自然减少，出现在DTM第5阶段）",
     "example": "Japan (BR 6 − DR 13 = −7) is experiencing Natural Decrease; Chad (BR 43 − DR 11 = +32) has very high Natural Increase.",
     "trap": "Always subtract in the exact order: Birth Rate MINUS Death Rate (BR − DR)."
   },
@@ -557,7 +507,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "A back-to-back bar chart showing a country's population structure by age group and sex (male left, female right). Base width shows birth rate; top width shows life expectancy; middle shows economically active workers.",
-    "cn": "人口金字塔（按年龄和性别展示人口结构：底座看出生率、顶部看预期寿命、中部看劳动力）",
     "example": "Ethiopia has a wide base (high birth rate) and narrow tip; Japan has a narrow base and wide top (5.31% aged 85+).",
     "trap": "A shrinking base (narrower at 0–4 than 30–34, like UK/Japan) signals falling birth rates and future workforce shortages."
   },
@@ -568,7 +517,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "A population in which the proportion of older people (65+) is rising due to high life expectancy and low birth rates. Causes labour shortages, higher healthcare/pension costs, and a slightly rising death rate.",
-    "cn": "人口老龄化（高预期寿命+低出生率导致老年占比攀升，造成劳动力短缺并推高整体死亡率）",
     "example": "The UK has a higher death rate (10‰) than Nepal (6‰) despite better healthcare because the UK has a much older, ageing population.",
     "trap": "THIS is the #1 paradox question from Lesson 5 Worksheet—never say 'UK has worse hospitals than Nepal'!"
   },
@@ -579,7 +527,6 @@ window.GeoApp.TERMS = [
     "day": 6,
     "topic": "dtm_pyramids",
     "def": "Working-age people (typically aged 15–64) who are able to work, earn wages, and pay taxes to support young (0–14) and elderly (65+) dependants.",
-    "cn": "经济活跃人口/劳动年龄人口（15–64岁，创造GDP并缴纳税收供养少儿与老年抚养人群）",
     "example": "In Stage 5 countries like Japan, a shrinking economically active group must support a growing retired population.",
     "trap": "On a population pyramid, look at the middle bulge (15–64) to judge the size of the workforce."
   },
@@ -590,7 +537,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "A country with no coastline, completely surrounded by other countries. Increases transport costs and blocks direct access to cheap sea-based global trade routes.",
-    "cn": "内陆国（无海岸线、被邻国包围，导致海运贸易受阻、物流成本高昂）",
     "example": "Landlocked African nations like Chad, Niger, and South Sudan have some of the lowest HDI scores on the continent.",
     "trap": "Remember: global trade has historically been cheapest and easiest over WATER (sea/navigable rivers), not land!"
   },
@@ -601,7 +547,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "The essential physical and organisational systems a country needs to function—such as roads, railways, ports, reliable electricity, clean water pipes, and communication networks.",
-    "cn": "基础设施（道路、铁路、电力、通讯和供水等支撑国家经济运转的核心网络）",
     "example": "Strong infrastructure attracts foreign investment and helps businesses transport goods efficiently.",
     "trap": "Mountainous terrain, conflict, and lack of government funds make building infrastructure slow and expensive."
   },
@@ -612,7 +557,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "The process of developing manufacturing industries and factories earlier than other countries (e.g., Europe in the 18th–19th centuries), creating a head start in wealth, trade, and technology.",
-    "cn": "早期工业化（欧洲率先建立制造业与工厂体系，积累起先发财富与技术优势）",
     "example": "Early industrialised nations exported high-value manufactured goods while colonies exported cheaper raw materials.",
     "trap": "Contrast raw materials (low, unstable prices) with manufactured goods (higher value, stable profits)."
   },
@@ -623,7 +567,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "The dishonest or illegal misuse of power by officials or leaders for personal gain—diverting public money away from schools, hospitals, and infrastructure and deterring investors.",
-    "cn": "腐败（掌权者滥用职权谋取私利，挤占教育医疗资金并吓退外来投资）",
     "example": "Overdependence on a single valuable resource (like oil or minerals) can fuel corruption and political instability.",
     "trap": "Having natural resources does NOT guarantee wealth if corruption and single-resource reliance hold a country back."
   },
@@ -634,7 +577,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "The historical practice of one country taking political and economic control of another territory, exploiting its people and raw materials, and drawing arbitrary borders ignoring local ethnic/cultural groups.",
-    "cn": "殖民主义（宗主国控制殖民地、掠夺原料并无视族群分布强行划界，埋下现代冲突与经济单一隐患）",
     "example": "European powers (Britain, France, Belgium, Portugal, etc.) carved up Africa, leaving raw-material economies and post-independence ethnic conflicts.",
     "trap": "Connect HISTORICAL colonialism to MODERN impacts: arbitrary borders → modern conflict; extractive railways → weak local industry."
   },
@@ -645,7 +587,6 @@ window.GeoApp.TERMS = [
     "day": 7,
     "topic": "uneven_africa",
     "def": "The idea that physical barriers hindered Africa's early development: Sahara Desert isolation, tough farming climates (drought/jungle), untameable wildlife & malaria mosquitoes, unnavigable rivers with waterfalls (e.g., Zambezi/Victoria Falls), and shallow coasts lacking natural harbours.",
-    "cn": "“地理囚徒”（非洲自然障碍：撒哈拉隔绝、多瀑布急流阻断内河航运、难驯化动物与疟疾、农耕恶劣、缺深水良港）",
     "example": "The Zambezi River flows across six countries but is blocked by white-water rapids and Victoria Falls, making cargo transport impossible.",
     "trap": "Be balanced in essays: Africa's struggles come from BOTH Physical (geography/climate) AND Human (colonialism/conflict) factors—and parts like North Africa & South Africa have higher HDI!"
   },
@@ -656,7 +597,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "Large-scale, expensive development projects planned and funded by national governments or international organisations (e.g., World Bank, IMF, foreign loans), often targeting major infrastructure.",
-    "cn": "自上而下发展援助（由政府或国际机构主导的大规模资金/基建项目，见效宏大但常伴随债务或移民代价）",
     "example": "Kenya's Standard Gauge Railway (Mombasa–Nairobi) and India's Sardar Sarovar Dam (1,450 MW HEP) are classic Top-Down projects.",
     "trap": "Always evaluate BOTH sides: big national impact vs high debt (Kenya SGR) or displacement (>32,000 families at Sardar Sarovar Dam)."
   },
@@ -667,7 +607,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "Small-scale, low-cost, community-led projects (often run with charities/NGOs) that involve local people in decision-making and maintenance so communities become self-sufficient.",
-    "cn": "自下而上发展援助（由社区与慈善机构主导的小规模低成本项目，重在培训当地人与长期可持续自立）",
     "example": "WaterAid in Arusha (Tanzania), Goat Aid in Malawi, ActionAid in Eastern Kenya, and Kitui Sand Dams (SASOL) are Bottom-Up projects.",
     "trap": "Remember Bottom-Up has limits too: smaller scale, takes time, needs local repair skills/parts or suitable physical terrain."
   },
@@ -678,7 +617,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "Reducing or cancelling loans owed by the world's poorest countries (e.g., World Bank & IMF's 1996 HIPC Initiative, helping 36 countries reach full relief) so budgets can fund schools and hospitals instead of repayments.",
-    "cn": "债务减免（世界银行与IMF重债穷国倡议，减免旧债而非发新钱，让36国将预算转向教育与医疗）",
     "example": "Rather than giving extra cash, debt relief removes an underlying barrier so governments can invest in healthcare and education.",
     "trap": "Consideration: Debt relief does NOT automatically guarantee development if governments misspend funds or build up new debt."
   },
@@ -689,7 +627,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "The ability of families or communities to meet their own needs (food, water, income, repairs) without relying continuously on outside donations or charities.",
-    "cn": "自给自足/自立能力（社区掌握技能或可繁殖资源后，无需持续依赖外部捐助）",
     "example": "Unlike one-off food aid, goats in Malawi's Goat Aid reproduce so families build herds and pass offspring to neighbours.",
     "trap": "Great high-scoring exam term when explaining WHY Bottom-Up aid is sustainable."
   },
@@ -700,7 +637,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "The capacity of communities or farmers to cope with, adapt to, and recover from shocks such as droughts, floods, crop failure, or climate change.",
-    "cn": "抗风险韧性（面对干旱、洪水或歉收等冲击时的适应与恢复能力）",
     "example": "ActionAid trains women farmers in eastern Kenya in drought-adapted agriculture, while Goat Aid gives backup income if crops fail.",
     "trap": "Link resilience directly to climate shocks (drought / unreliable rainfall) in African case studies."
   },
@@ -711,7 +647,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "Having reliable, year-round physical and economic access to enough safe, nutritious food to maintain a healthy, active life.",
-    "cn": "粮食安全（稳定获得充足且富有营养的食物来源）",
     "example": "Sand dams in Kitui County store water underground for dry-season irrigation, boosting crop yields and food security.",
     "trap": "Link Water → Irrigation → Higher crop yields → Food security + Surplus sold for income!"
   },
@@ -722,7 +657,6 @@ window.GeoApp.TERMS = [
     "day": 8,
     "topic": "dev_aid",
     "def": "Illnesses such as cholera and diarrhoea spread by drinking or washing with contaminated water. Prevented by clean water taps, toilets, and hygiene education.",
-    "cn": "水传播疾病（霍乱、腹泻等由不洁水源传播的疾病，是发展中国家健康与出勤的重大障碍）",
     "example": "WaterAid's Arusha project reached >23,000 people with handwashing campaigns and clean taps, cutting waterborne disease and freeing girls to attend school.",
     "trap": "Do not confuse Malaria (mosquito-borne, tackled by Nets for Life) with Cholera/Diarrhoea (waterborne, tackled by WaterAid)!"
   }

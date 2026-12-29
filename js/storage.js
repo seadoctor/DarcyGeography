@@ -14,7 +14,6 @@
     return {
       version: 1,
       activeDay: 1,
-      showCN: true,
       streakDays: 1,
       lastActiveDate: new Date().toISOString().slice(0, 10),
       daySteps: {},          // { "1": { warmup: false, lab: false, drill: false, writing: false } }

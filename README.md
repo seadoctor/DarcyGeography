@@ -14,7 +14,7 @@ ks3-geography-mastery-studio/
 │   └── styles.css          # Cartographic Editorial design system
 ├── data/                   # Cleanly separated curriculum content (easy to extend for Spring Term!)
 │   ├── syllabus.js         # 9-Day Expedition Plan & 8 Topic definitions
-│   ├── terms.js            # 66 Key Terms with definitions, Chinese hints, examples & exam traps
+│   ├── terms.js            # 66 Key Terms with British English definitions, real examples & exam traps
 │   ├── labs.js             # Real climate cities, UK air masses, 15 DTM countries, Africa & 8 Aid cases
 │   ├── questions.js        # 48 MCQs, 12 Trap Duels & 3 Precision Cloze passages
 │   └── writing.js          # 10 Extended 4–6 Mark Exam Prompts with live keyword/connective rubrics
