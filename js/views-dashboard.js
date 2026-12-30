@@ -152,7 +152,7 @@
                   <div>
                     <div class="flex-wrap" style="gap:8px; margin-bottom:4px;">
                       <strong style="font-size:1.03rem; color:var(--bg-navy);">${esc(st.title)}</strong>
-                      <span class="pill ${done ? 'pill-sage' : (isUpNext ? 'pill-terra' : 'pill-navy')}" style="font-size:0.7rem;">
+                      <span class="pill ${done ? 'pill-teal' : (isUpNext ? 'pill-sienna' : 'pill-navy')}" style="font-size:0.7rem;">
                         ${done ? '✓ Completed' : (isUpNext ? '▶ Up Next' : (unlocked ? 'Unlocked' : `🔒 Finish Stage ${st.num - 1} First`))}
                       </span>
                       <span class="text-sm text-muted">· ${st.time}</span>

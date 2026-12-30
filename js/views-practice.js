@@ -112,7 +112,7 @@
             </div>
             <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayCorrect} / ${dayMcqs.length} Correct</span>
           </div>
-          <div class="bar-track mb-2"><div class="bar-fill sage" style="width:${pct}%;"></div></div>
+          <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${pct}%;"></div></div>
 
           ${q ? `
             <span class="pill pill-navy mb-1">Unit ${q.unit} · Day ${q.day}</span>
@@ -129,7 +129,7 @@
             </div>
 
             ${mcqAnswered !== null ? `
-              <div style="background:${mcqAnswered===q.ans?'var(--accent-sage-soft)':'var(--accent-terra-soft)'}; border-left:4px solid ${mcqAnswered===q.ans?'var(--accent-sage)':'var(--accent-terra)'}; padding:14px 16px; border-radius:0 12px 12px 0; margin-top:12px;">
+              <div style="background:${mcqAnswered===q.ans?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; border-left:4px solid ${mcqAnswered===q.ans?'var(--accent-teal)':'var(--accent-sienna)'}; padding:14px 16px; border-radius:0 12px 12px 0; margin-top:12px;">
                 <strong>${mcqAnswered===q.ans?'✓ Spot-on!':'✕ Misconception caught — this question will return once more!'}</strong>
                 <div class="mt-1 text-sm">${esc(q.exp)}</div>
                 ${mcqAnswered !== q.ans ? `
@@ -171,13 +171,13 @@
         <div class="card">
           <div class="flex-between mb-2">
             <div class="flex-wrap">${clozes.map((cl, i) => `<button class="btn btn-sm ${i===clozeIdx?'btn-primary':'btn-outline'}" data-cidx="${i}">${i+1}. ${esc(cl.title.split("·")[1] || cl.title)}</button>`).join("")}</div>
-            ${state.clozeScores[c.id] ? `<span class="pill pill-sage mono">Best: ${state.clozeScores[c.id].best}/${state.clozeScores[c.id].total}</span>` : ""}
+            ${state.clozeScores[c.id] ? `<span class="pill pill-teal mono">Best: ${state.clozeScores[c.id].best}/${state.clozeScores[c.id].total}</span>` : ""}
           </div>
           <h3 style="margin:6px 0 12px;">${esc(c.title)}</h3>
           <div style="background:#FAF8F3; border:1.5px solid var(--border-strong); border-radius:14px; padding:18px 20px; font-size:1.02rem; line-height:2.1;">${html}</div>
           <div class="flex-between mt-2">
             <div class="flex-wrap"><button class="btn btn-primary" id="btn-chk-cloze">Check Cloze</button><button class="btn btn-outline" id="btn-rst-cloze">Reset</button></div>
-            ${clozeChecked ? `<span class="pill ${hits===total?'pill-sage':'pill-terra'} mono">Score: ${hits}/${total}</span>` : ""}
+            ${clozeChecked ? `<span class="pill ${hits===total?'pill-teal':'pill-sienna'} mono">Score: ${hits}/${total}</span>` : ""}
           </div>
         </div>
       `;
@@ -192,11 +192,11 @@
           <div class="flex-between mb-2">
             <div><div class="section-kicker">Timed Exam Simulation</div><h3 style="margin:0;">${mode==='retake'?'Unit 1 Meteorology Retake (12 Qs)':'Full 2-Unit Synthesis Mock (20 Qs)'}</h3></div>
             <div class="flex-wrap">
-              <span class="pill ${mockSecondsLeft < 180 ? 'pill-terra' : 'pill-navy'} mono" style="font-size:0.95rem; padding:6px 14px;">⏱ <span id="mock-timer-readout">${fmt(mockSecondsLeft)}</span></span>
+              <span class="pill ${mockSecondsLeft < 180 ? 'pill-sienna' : 'pill-navy'} mono" style="font-size:0.95rem; padding:6px 14px;">⏱ <span id="mock-timer-readout">${fmt(mockSecondsLeft)}</span></span>
               <button class="btn btn-sm btn-outline" id="btn-new-mock">New Paper</button>
             </div>
           </div>
-          ${mockSubmitted ? `<div style="background:${pct>=75?'var(--accent-sage-soft)':'var(--accent-terra-soft)'}; padding:16px; border-radius:12px; margin-bottom:14px;"><h3 style="margin:0 0 4px;">Final Score: ${score}/${mockQueue.length} (${pct}%)</h3><div class="text-sm">${pct>=80?'🏆 Strong mastery!':'📌 Review every red explanation below.'}</div></div>` : ""}
+          ${mockSubmitted ? `<div style="background:${pct>=75?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; padding:16px; border-radius:12px; margin-bottom:14px;"><h3 style="margin:0 0 4px;">Final Score: ${score}/${mockQueue.length} (${pct}%)</h3><div class="text-sm">${pct>=80?'🏆 Strong mastery!':'📌 Review every red explanation below.'}</div></div>` : ""}
           ${mockQueue.map((q, i) => {
             const pk = mockAnswers[q.id];
             return `
@@ -210,10 +210,10 @@
                     return `<button class="${cls}" style="min-height:38px; padding:8px 12px; font-size:0.88rem; ${st}" data-mq="${q.id}" data-mi="${oi}" ${mockSubmitted?'disabled':''}>${esc(op)}</button>`;
                   }).join("")}
                 </div>
-                ${mockSubmitted ? `<div class="text-sm mt-1" style="color:${pk===q.ans?'var(--accent-sage)':'var(--accent-terra)'};"><strong>${pk===q.ans?'✓':'✕'}</strong> ${esc(q.exp)}</div>` : ""}
+                ${mockSubmitted ? `<div class="text-sm mt-1" style="color:${pk===q.ans?'var(--accent-teal)':'var(--accent-sienna)'};"><strong>${pk===q.ans?'✓':'✕'}</strong> ${esc(q.exp)}</div>` : ""}
               </div>`;
           }).join("")}
-          ${!mockSubmitted ? `<div style="text-align:center; margin-top:14px;"><button class="btn btn-sage" id="btn-submit-mock" style="min-width:250px;">Submit &amp; Mark Paper (${answered}/${mockQueue.length})</button></div>` : ""}
+          ${!mockSubmitted ? `<div style="text-align:center; margin-top:14px;"><button class="btn btn-teal" id="btn-submit-mock" style="min-width:250px;">Submit &amp; Mark Paper (${answered}/${mockQueue.length})</button></div>` : ""}
         </div>
       `;
     }

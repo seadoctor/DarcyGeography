@@ -1,4 +1,4 @@
-const CACHE_NAME = "terraatlas-ks3-geo-v4-guided";
+const CACHE_NAME = "terraatlas-ks3-geo-v5-guided";
 const ASSETS = [
   "./",
   "./index.html",

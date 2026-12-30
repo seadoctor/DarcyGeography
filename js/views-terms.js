@@ -103,7 +103,7 @@
             </div>
             <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayTerms.length ? `${masteredToday} / ${dayTerms.length} Mastered` : `${sessionQueue.length} Remaining`}</span>
           </div>
-          <div class="bar-track mb-2"><div class="bar-fill sage" style="width:${donePct}%;"></div></div>
+          <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${donePct}%;"></div></div>
 
           ${current ? `
             <div class="flashcard-stage">
@@ -147,9 +147,9 @@
                   ${recallCountdown > 0 ? `Say definition aloud first… (${recallCountdown}s)` : 'Flip to Check Answer'}
                 </button>
               ` : `
-                <button class="btn btn-terra" data-rate="again">✕ Needs Practice (Loop Back)</button>
+                <button class="btn btn-accent" data-rate="again">✕ Needs Practice (Loop Back)</button>
                 <button class="btn btn-gold" data-rate="hard">◐ Almost There (Loop Back)</button>
-                <button class="btn btn-sage" data-rate="good">✓ Said It Accurately</button>
+                <button class="btn btn-teal" data-rate="good">✓ Said It Accurately</button>
               `}
             </div>
           ` : `
@@ -170,8 +170,8 @@
       body = `
         <div class="card">
           <div class="flex-between mb-2">
-            <span class="pill pill-terra">Confusable-Pair Duel</span>
-            <span class="pill pill-sage mono">Solved: ${state.duelCorrectCount || 0}</span>
+            <span class="pill pill-sienna">Confusable-Pair Duel</span>
+            <span class="pill pill-teal mono">Solved: ${state.duelCorrectCount || 0}</span>
           </div>
           <div style="background:var(--bg-subtle); padding:16px 18px; border-radius:12px; border-left:4px solid var(--bg-navy); font-weight:500;">"${esc(d.prompt)}"</div>
           <div class="grid-2 mt-2">
@@ -182,7 +182,7 @@
             }).join("")}
           </div>
           ${duelAnswered !== null ? `
-            <div class="mt-2 ${duelAnswered===d.ans?'markscheme-callout':'trap-callout'}" style="background:${duelAnswered===d.ans?'var(--accent-sage-soft)':'var(--accent-terra-soft)'}; padding:12px 15px; border-radius:10px;">
+            <div class="mt-2 ${duelAnswered===d.ans?'markscheme-callout':'trap-callout'}" style="background:${duelAnswered===d.ans?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; padding:12px 15px; border-radius:10px;">
               <strong>${duelAnswered===d.ans?'✓ Spot-on!':'✕ Careful:'}</strong> ${esc(d.why)}
             </div>
             <div class="mt-2" style="text-align:right;"><button class="btn btn-primary btn-sm" id="btn-next-duel">Next Pair →</button></div>

@@ -114,7 +114,7 @@
 
         ${openMistakes.length === 0 ? `
           <div style="text-align:center; padding:24px; color:var(--accent-teal); font-weight:600;">
-            ✓ Clean slate! No unresolved mistakes right now.
+            ${r.mcqAttempted === 0 ? '📌 No MCQ drills attempted yet — complete Stage 3 Precision Drills to reveal real gaps!' : (r.pct < 75 ? '✓ Clean slate so far — keep working through your daily stages!' : '✓ Clean slate! Ready for the timed mock exam.')}
           </div>
         ` : `
           <div class="data-table-wrap">
@@ -145,7 +145,7 @@
             <h3 style="margin:0 0 4px;">Sequential Focus Lock (${state.parentFreeMode ? 'Temporarily Unlocked' : 'Active — Guided Mode'})</h3>
             <div class="text-sm text-muted">Keep ON for students so each day &amp; stage is completed step-by-step in order. Toggle temporarily to preview future days.</div>
           </div>
-          <button class="btn btn-sm ${state.parentFreeMode ? 'btn-terra' : 'btn-outline'}" id="btn-toggle-parent-free">
+          <button class="btn btn-sm ${state.parentFreeMode ? 'btn-accent' : 'btn-outline'}" id="btn-toggle-parent-free">
             ${state.parentFreeMode ? '🔒 Restore Student Lock' : '🔓 Parent Free-Explore Mode'}
           </button>
         </div>

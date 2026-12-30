@@ -381,7 +381,7 @@
           <div class="section-kicker">Stage 2 · Day ${state.activeDay} Assigned Interactive Lab</div>
           <h2 class="section-title">${activeTabObj.label}</h2>
         </div>
-        <span class="pill ${canFinish ? 'pill-sage' : 'pill-gold'} mono">Hands-on Checks: ${Math.min(interactions, 2)} / 2</span>
+        <span class="pill ${canFinish ? 'pill-teal' : 'pill-gold'} mono">Hands-on Checks: ${Math.min(interactions, 2)} / 2</span>
       </div>
       ${state.parentFreeMode ? `
         <div class="flex-wrap mb-2">
@@ -415,7 +415,7 @@
     });
 
     // Track genuine interactive clicks inside the lab
-    container.querySelectorAll("[data-rm],[data-pm],[data-air],.gac-band,[data-city],[data-cq],.dtm-stage-col,[data-pyr],[data-af],[data-aid],#btn-check-dtm").forEach(el => {
+    container.querySelectorAll("[data-rm],[data-pm],.uk-airmass,.gac-band,[data-city],[data-cq],.dtm-stage-col,[data-pyr],[data-af],[data-aid],#btn-check-dtm").forEach(el => {
       el.addEventListener("click", () => { Store.recordLabInteraction(state.activeDay); }, true);
     });
 

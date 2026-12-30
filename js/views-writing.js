@@ -61,7 +61,7 @@
           <div class="section-kicker">Stage 4 · Causal Chains &amp; PEE Structure</div>
           <h2 class="section-title">Day ${day} Exam Writing</h2>
         </div>
-        <span class="pill ${ev.passed ? 'pill-sage' : 'pill-gold'} mono">Pass Gate: ≥75% Rubric Criteria</span>
+        <span class="pill ${ev.passed ? 'pill-teal' : 'pill-gold'} mono">Pass Gate: ≥75% Rubric Criteria</span>
       </div>
 
       ${allowedPrompts.length > 1 ? `
@@ -79,7 +79,7 @@
       <div class="card">
         <div class="flex-between mb-1">
           <div class="flex-wrap">
-            <span class="pill pill-terra">${esc(p.command)}</span>
+            <span class="pill pill-sienna">${esc(p.command)}</span>
             <span class="pill pill-navy">Unit ${p.unit} · Day ${day}</span>
             <span class="pill pill-gold mono">${p.marks} Marks</span>
           </div>
@@ -102,7 +102,7 @@
             <button class="btn btn-primary" id="btn-check-writing">Check Answer &amp; Verify Stage 4</button>
             <button class="btn btn-outline" id="btn-toggle-model">${showModel?'Hide':'Compare with'} Model Answer</button>
           </div>
-          ${checkedState ? `<span class="pill ${ev.passed?'pill-sage':'pill-terra'} mono" style="padding:6px 14px;">Criteria: ${ev.hits}/${ev.total} · Est. ${ev.estMarks}/${p.marks}m</span>` : ""}
+          ${checkedState ? `<span class="pill ${ev.passed?'pill-teal':'pill-sienna'} mono" style="padding:6px 14px;">Criteria: ${ev.hits}/${ev.total} · Est. ${ev.estMarks}/${p.marks}m</span>` : ""}
         </div>
 
         <div class="mt-2" style="background:var(--bg-elevated); border:1px solid var(--border-light); border-radius:12px; padding:14px 16px;">
@@ -110,7 +110,7 @@
           <div class="flex-wrap">${ev.results.map(r => `<span class="rubric-chip ${checkedState||saved.text.length>15?(r.hit?'hit':'miss'):''}">${r.hit?'✓':'○'} ${esc(r.label)}</span>`).join("")}</div>
         </div>
 
-        ${showModel ? `<div style="background:var(--accent-sage-soft); border-left:4px solid var(--accent-sage); padding:16px 18px; border-radius:0 12px 12px 0; margin-top:16px;"><div class="section-kicker" style="color:var(--accent-sage); margin-bottom:4px;">Full-Mark Model Answer</div><p style="margin:0; font-size:0.95rem; line-height:1.68;">${bold(p.modelAnswer)}</p></div>` : ""}
+        ${showModel ? `<div style="background:var(--accent-teal-soft); border-left:4px solid var(--accent-teal); padding:16px 18px; border-radius:0 12px 12px 0; margin-top:16px;"><div class="section-kicker" style="color:var(--accent-teal); margin-bottom:4px;">Full-Mark Model Answer</div><p style="margin:0; font-size:0.95rem; line-height:1.68;">${bold(p.modelAnswer)}</p></div>` : ""}
       </div>
     `;
 
