@@ -8,6 +8,10 @@
   let cardFlipped = false;
   let recallCountdown = 0;
   let recallTimerId = null;
+  let backCountdown = 0;
+  let backTimerId = null;
+  let cardOpenedAt = 0;
+  let cardOpenedId = null;
   let duelIdx = 0, duelStreak = 0, duelAnswered = null;
   let glossaryQuery = "";
 
@@ -15,6 +19,24 @@
 
   function clearRecallTimer() {
     if (recallTimerId) { clearInterval(recallTimerId); recallTimerId = null; }
+    if (backTimerId) { clearInterval(backTimerId); backTimerId = null; }
+  }
+
+  function startBackCountdown() {
+    if (backTimerId) { clearInterval(backTimerId); backTimerId = null; }
+    backCountdown = 2;
+    backTimerId = setInterval(() => {
+      backCountdown = Math.max(0, backCountdown - 1);
+      const btns = document.querySelectorAll("[data-rate]");
+      const bHint = document.getElementById("back-check-hint");
+      if (backCountdown === 0) {
+        clearInterval(backTimerId); backTimerId = null;
+        btns.forEach(b => b.disabled = false);
+        if (bHint) bHint.textContent = "Honest check complete — rate how accurately you recalled it:";
+      } else {
+        if (bHint) bHint.textContent = `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)`;
+      }
+    }, 1000);
   }
 
   function startRecallCountdown() {
@@ -72,10 +94,14 @@
     const curId = sessionQueue[0];
     const current = curId ? (window.GeoApp.TERMS || []).find(t => t.id === curId) : null;
 
-    if (subMode === "deck" && current && !cardFlipped && !recallTimerId && recallCountdown === 0) {
-      // fresh unflipped card -> start 3s active recall pause
-      startRecallCountdown();
-    } else if (cardFlipped || !current || subMode !== "deck") {
+    if (subMode === "deck" && current) {
+      if (cardOpenedId !== current.id) { cardOpenedId = current.id; cardOpenedAt = Date.now(); }
+      if (!cardFlipped && !recallTimerId && recallCountdown === 0) {
+        startRecallCountdown();
+      } else if (cardFlipped && !backTimerId && backCountdown === 0 && !document.querySelector("[data-rate]:not([disabled])")) {
+        // handled on flip click
+      }
+    } else {
       clearRecallTimer();
     }
 
@@ -104,6 +130,9 @@
             <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayTerms.length ? `${masteredToday} / ${dayTerms.length} Mastered` : `${sessionQueue.length} Remaining`}</span>
           </div>
           <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${donePct}%;"></div></div>
+          <div class="reassure-strip">
+            <span>💡 <strong>No need to screenshot!</strong> You can review the Unlocked Glossary anytime between stages — train your brain to recall aloud here.</span>
+          </div>
 
           ${current ? `
             <div class="flashcard-stage">
@@ -147,9 +176,10 @@
                   ${recallCountdown > 0 ? `Say definition aloud first… (${recallCountdown}s)` : 'Flip to Check Answer'}
                 </button>
               ` : `
-                <button class="btn btn-accent" data-rate="again">✕ Needs Practice (Loop Back)</button>
-                <button class="btn btn-gold" data-rate="hard">◐ Almost There (Loop Back)</button>
-                <button class="btn btn-teal" data-rate="good">✓ Said It Accurately</button>
+                <div style="width:100%; text-align:center; font-size:0.82rem; font-weight:600; color:var(--ink-secondary); margin-bottom:2px;" id="back-check-hint">${backCountdown > 0 ? `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)` : 'Honest check complete — rate how accurately you recalled it:'}</div>
+                <button class="btn btn-accent" data-rate="again" ${backCountdown > 0 ? 'disabled' : ''}>✕ Needs Practice (Loop Back)</button>
+                <button class="btn btn-gold" data-rate="hard" ${backCountdown > 0 ? 'disabled' : ''}>◐ Almost There (Loop Back)</button>
+                <button class="btn btn-teal" data-rate="good" ${backCountdown > 0 ? 'disabled' : ''}>✓ Said It Accurately</button>
               `}
             </div>
           ` : `
@@ -232,10 +262,12 @@
       if (e.target.closest("button")) return;
       if (!cardFlipped && recallCountdown > 0) { Store.toast("Say the definition aloud first!"); return; }
       cardFlipped = !cardFlipped;
+      clearRecallTimer();
+      if (cardFlipped) startBackCountdown();
       renderTerms(container);
     });
     const fb = document.getElementById("btn-flip-card");
-    if (fb) fb.addEventListener("click", () => { cardFlipped = true; clearRecallTimer(); renderTerms(container); });
+    if (fb) fb.addEventListener("click", () => { cardFlipped = true; clearRecallTimer(); startBackCountdown(); renderTerms(container); });
 
     ["btn-speak-term", "btn-speak-back"].forEach(id => {
       const b = document.getElementById(id);
@@ -245,6 +277,11 @@
     container.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => {
       if (!current) return;
       const q = b.getAttribute("data-rate");
+      if (q === "good" && cardOpenedAt && (Date.now() - cardOpenedAt) < 6000) {
+        Store.recordFastCard(day);
+      }
+      cardOpenedId = null;
+      backCountdown = 0;
       Store.recordTermReview(current.id, q);
       // ZERO-SKIP QUEUE LOGIC:
       const finishedId = sessionQueue.shift();

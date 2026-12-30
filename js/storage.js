@@ -30,6 +30,14 @@
       mockSubmittedDays: {},
       duelCorrectCount: 0,
       parentFreeMode: false,
+      focusStats: {
+        appSwitches: 0,
+        awaySeconds: 0,
+        pasteAttempts: 0,
+        fastCards: 0,
+        mcqTimings: {},
+        dayFocus: {}
+      },
       mistakeLog: []
     };
   }
@@ -67,7 +75,91 @@
     }
   }
 
-  function getState() { return state; }
+  ensureFocusStats();
+
+  function getState() { ensureFocusStats(); return state; }
+  function ensureFocusStats() {
+    const def = { appSwitches: 0, awaySeconds: 0, pasteAttempts: 0, fastCards: 0, mcqTimings: {}, dayFocus: {} };
+    if (!state.focusStats || typeof state.focusStats !== "object") {
+      state.focusStats = def;
+    } else {
+      state.focusStats = Object.assign(def, state.focusStats);
+      if (!state.focusStats.mcqTimings || typeof state.focusStats.mcqTimings !== "object") state.focusStats.mcqTimings = {};
+      if (!state.focusStats.dayFocus || typeof state.focusStats.dayFocus !== "object") state.focusStats.dayFocus = {};
+    }
+  }
+
+  function ensureDayFocus(day) {
+    ensureFocusStats();
+    const k = String(day);
+    if (!state.focusStats.dayFocus[k]) {
+      state.focusStats.dayFocus[k] = { switches: 0, awaySec: 0, pastes: 0, fastCards: 0 };
+    }
+    return state.focusStats.dayFocus[k];
+  }
+
+  function recordAppSwitch(day, stageName, awaySec, qId) {
+    if (state.parentFreeMode) return;
+    ensureFocusStats();
+    const sec = Math.max(1, Math.round(awaySec || 1));
+    state.focusStats.appSwitches += 1;
+    state.focusStats.awaySeconds += sec;
+    const df = ensureDayFocus(day);
+    df.switches += 1;
+    df.awaySec += sec;
+    if (qId) {
+      const cur = state.focusStats.mcqTimings[qId] || { sec: 0, switches: 0 };
+      cur.switches += 1;
+      state.focusStats.mcqTimings[qId] = cur;
+    }
+    saveState();
+  }
+
+  function recordPasteBlock(day) {
+    if (state.parentFreeMode) return;
+    ensureFocusStats();
+    state.focusStats.pasteAttempts += 1;
+    ensureDayFocus(day).pastes += 1;
+    saveState();
+  }
+
+  function recordFastCard(day) {
+    if (state.parentFreeMode) return;
+    ensureFocusStats();
+    state.focusStats.fastCards += 1;
+    ensureDayFocus(day).fastCards += 1;
+    saveState();
+  }
+
+  function recordMcqTiming(qId, sec) {
+    if (!qId) return;
+    ensureFocusStats();
+    const cur = state.focusStats.mcqTimings[qId] || { sec: 0, switches: 0 };
+    cur.sec = Math.max(1, Math.round(sec || 1));
+    state.focusStats.mcqTimings[qId] = cur;
+    saveState();
+  }
+
+  function getClosedBookSummary(dayOpt) {
+    ensureFocusStats();
+    const fs = state.focusStats;
+    const timings = Object.values(fs.mcqTimings || {}).map(x => x.sec).filter(n => n > 0);
+    const avgMcqSec = timings.length ? Math.round(timings.reduce((a, b) => a + b, 0) / timings.length) : 0;
+    const dayKey = dayOpt !== undefined ? String(dayOpt) : String(state.activeDay);
+    const dayObj = (fs.dayFocus && fs.dayFocus[dayKey]) || { switches: 0, awaySec: 0, pastes: 0, fastCards: 0 };
+    return {
+      appSwitches: fs.appSwitches || 0,
+      awaySeconds: fs.awaySeconds || 0,
+      pasteAttempts: fs.pasteAttempts || 0,
+      fastCards: fs.fastCards || 0,
+      avgMcqSec,
+      daySwitches: dayObj.switches || 0,
+      dayAwaySec: dayObj.awaySec || 0,
+      dayPastes: dayObj.pastes || 0,
+      dayFastCards: dayObj.fastCards || 0
+    };
+  }
+
 
   function getDaySteps(day) {
     const k = String(day);
@@ -344,6 +436,7 @@
     const parsed = JSON.parse(rawText);
     if (!parsed || typeof parsed !== "object") throw new Error("Invalid backup file");
     state = Object.assign(createDefaultState(), parsed);
+    ensureFocusStats();
     ensureActiveDayValid();
     saveState();
   }
@@ -391,6 +484,16 @@
       lines.push("Top 5 items to review next:");
       activeMistakes.slice(0, 5).forEach((m, i) => lines.push("  " + (i + 1) + ". [" + m.errorTag + "] " + m.title));
     }
+    const cb = getClosedBookSummary();
+    lines.push("");
+    lines.push("--- Closed-Book Focus & Study Habits ---");
+    lines.push("• Stage 3–4 App Switches: " + cb.appSwitches + " (" + cb.awaySeconds + "s away) | Paste Blocked: " + cb.pasteAttempts);
+    lines.push("• Fast Flashcards (<6s): " + cb.fastCards + (cb.avgMcqSec ? " | Avg MCQ Time: " + cb.avgMcqSec + "s" : ""));
+    if (cb.appSwitches === 0 && cb.pasteAttempts === 0) {
+      lines.push("• Integrity Status: Verified Closed-Book Focus (zero switches during Drills & Writing)!");
+    } else {
+      lines.push("• Integrity Note: Switched out during Drills/Writing " + cb.appSwitches + " time(s) — recommend Guided Access on mock days.");
+    }
     return lines.join("\n");
   }
 
@@ -419,7 +522,7 @@
     ERROR_TAGS, STAGE_KEYS, STAGE_VIEWS, STAGE_LABELS,
     getState, saveState, setDayStep, getDaySteps, isDayComplete,
     getHighestUnlockedDay, isDayUnlocked, isStageUnlocked, isViewUnlocked, getNextStageForDay,
-    recordLabInteraction, getLabInteractions, setParentFreeMode, ensureActiveDayValid,
+    recordLabInteraction, getLabInteractions, recordAppSwitch, recordPasteBlock, recordFastCard, recordMcqTiming, getClosedBookSummary, setParentFreeMode, ensureActiveDayValid,
     recordTermReview, recordQuizAnswer, updateMistakeTag, logMistake, resolveMistake,
     getOverallReadiness, getTopicBreakdown, exportJSON, importJSON, resetProgress,
     generateParentReportText, speak, toast

@@ -1,5 +1,7 @@
 (function () {
   window.GeoApp = window.GeoApp || {};
+  let qOpenedId = null, qOpenedAt = 0, qPaceId = null;
+  function clearQPace() { if (qPaceId) { clearInterval(qPaceId); qPaceId = null; } }
 
   let mode = "mcq";
   let queueDay = null;
@@ -10,7 +12,7 @@
   let mockQueue = [], mockAnswers = {}, mockSubmitted = false, mockSecondsLeft = 0, mockTimerId = null;
 
   function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function clearMockTimer() { if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; } }
+  function clearMockTimer() { clearQPace(); window.GeoApp.currentActiveMcqId = null; if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; } }
   function fmt(sec) { return String(Math.floor(sec/60)).padStart(2,"0") + ":" + String(sec%60).padStart(2,"0"); }
   function shuffle(arr) { const a = arr.slice(); for (let i=a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 
@@ -52,6 +54,7 @@
     const state = Store.getState();
     mockQueue.forEach(q => {
       const ok = mockAnswers[q.id] === q.ans;
+      clearQPace(); if (qOpenedAt) Store.recordMcqTiming(q.id, Math.round((Date.now() - qOpenedAt) / 1000)); qOpenedId = null;
       Store.recordQuizAnswer(q, ok, ok ? "" : "Incomplete Causal Chain");
     });
     if (!state.mockSubmittedDays) state.mockSubmittedDays = {};
@@ -101,6 +104,17 @@
       const res = q ? state.quizResults[q.id] : null;
       const curTag = (res && res.lastErrorTag) || "Confused Opposite Concept";
       const letters = ["A", "B", "C", "D"];
+      clearQPace();
+      if (q && mcqAnswered === null) {
+        window.GeoApp.currentActiveMcqId = q.id;
+        if (qOpenedId !== q.id) { qOpenedId = q.id; qOpenedAt = Date.now(); }
+        qPaceId = setInterval(() => {
+          const el = document.getElementById("mcq-pace-chip");
+          if (el) el.textContent = "⏱ " + Math.round((Date.now() - qOpenedAt) / 1000) + "s · Closed-Book";
+        }, 1000);
+      } else {
+        window.GeoApp.currentActiveMcqId = null;
+      }
       const pct = dayMcqs.length ? Math.round((dayCorrect / dayMcqs.length) * 100) : 100;
 
       body = `
@@ -115,7 +129,7 @@
           <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${pct}%;"></div></div>
 
           ${q ? `
-            <span class="pill pill-navy mb-1">Unit ${q.unit} · Day ${q.day}</span>
+            <div class="flex-between mb-1"><span class="pill pill-navy">Unit ${q.unit} · Day ${q.day}</span><span class="pill pill-gold mono" id="mcq-pace-chip">⏱ 0s · Closed-Book</span></div>
             <h3 style="font-size:1.16rem; line-height:1.42; margin:8px 0 12px;">${esc(q.q)}</h3>
             <div class="option-list">
               ${q.options.map((op, i) => {
