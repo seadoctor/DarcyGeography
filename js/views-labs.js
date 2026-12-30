@@ -45,9 +45,14 @@
   };
 
   function renderLabs(container, opts) {
-    if (opts && opts.labId) activeLab = opts.labId;
     const Store = window.GeoApp.Store;
     const state = Store.getState();
+    const dayObj = (window.GeoApp.SYLLABUS || []).find(d => d.day === state.activeDay) || window.GeoApp.SYLLABUS[0];
+    if (!state.parentFreeMode && dayObj && dayObj.labId) {
+      activeLab = dayObj.labId;
+    } else if (opts && opts.labId) {
+      activeLab = opts.labId;
+    }
     const LABS = window.GeoApp.LABS;
     const SVGs = window.GeoApp.SVGs;
 
@@ -363,28 +368,55 @@
       `;
     }
 
+    const interactions = Store.getLabInteractions(state.activeDay);
+    const labDone = !!Store.getDaySteps(state.activeDay).lab;
+    const canFinish = labDone || interactions >= 2 || state.parentFreeMode;
+    const ribbon = window.GeoApp.renderGuidedRibbon(1, "Focused Visual Geo-Lab");
+    const activeTabObj = tabs.find(t => t.id === activeLab) || tabs[0];
+
     container.innerHTML = `
+      ${ribbon}
       <div class="section-header">
         <div>
-          <div class="section-kicker">Dual-Coding &amp; Spatial Data Literacy</div>
-          <h2 class="section-title">Interactive Geo-Labs</h2>
+          <div class="section-kicker">Stage 2 · Day ${state.activeDay} Assigned Interactive Lab</div>
+          <h2 class="section-title">${activeTabObj.label}</h2>
         </div>
-        <button class="btn btn-sm btn-outline" id="btn-mark-lab">✓ Mark Day ${state.activeDay} Lab Complete</button>
+        <span class="pill ${canFinish ? 'pill-sage' : 'pill-gold'} mono">Hands-on Checks: ${Math.min(interactions, 2)} / 2</span>
       </div>
-      <div class="flex-wrap mb-2">
-        ${tabs.map(t => `<button class="btn btn-sm ${activeLab===t.id?'btn-primary':'btn-outline'}" data-lab="${t.id}">${t.label}</button>`).join("")}
-      </div>
+      ${state.parentFreeMode ? `
+        <div class="flex-wrap mb-2">
+          ${tabs.map(t => `<button class="btn btn-sm ${activeLab===t.id?'btn-primary':'btn-outline'}" data-lab="${t.id}">${t.label}</button>`).join("")}
+        </div>` : ""}
       ${body}
+      <div class="${canFinish ? 'handoff-banner' : 'card'}" style="${canFinish ? '' : 'border:1.5px dashed var(--border-strong);'}">
+        <div>
+          <h3 style="margin:0 0 4px;">${canFinish ? '✓ Ready for Stage 3: Precision Drills!' : 'Explore This Lab to Unlock Stage 3'}</h3>
+          <p style="margin:0; font-size:0.9rem; ${canFinish ? '' : 'color:var(--ink-secondary);'}">
+            ${canFinish
+              ? `You've actively explored Day ${state.activeDay}'s visual model. Now verify your understanding on today's exam MCQs!`
+              : `Tap at least 2 interactive controls, diagram zones, or Check buttons above (${interactions}/2 done) to unlock Stage 3.`}
+          </p>
+        </div>
+        <button class="btn ${canFinish ? 'btn-gold' : 'btn-outline'}" id="btn-finish-lab-stage" ${canFinish ? '' : 'disabled'}>
+          ${labDone ? 'Continue to Stage 3: Drills →' : (canFinish ? 'Complete Lab & Start Stage 3 →' : '🔒 Explore 2 Controls First')}
+        </button>
+      </div>
     `;
 
     // Bindings
     container.querySelectorAll("[data-lab]").forEach(b => {
       b.addEventListener("click", () => { activeLab = b.getAttribute("data-lab"); renderLabs(container); });
     });
-    const markLab = document.getElementById("btn-mark-lab");
-    if (markLab) markLab.addEventListener("click", () => {
+    const finLab = document.getElementById("btn-finish-lab-stage");
+    if (finLab) finLab.addEventListener("click", () => {
       Store.setDayStep(state.activeDay, "lab", true);
-      Store.toast("Day " + state.activeDay + " Visual Geo-Lab marked complete!");
+      Store.toast("Stage 2 complete — Stage 3 unlocked!");
+      window.GeoApp.navigate("practice", state.activeDay === 9 ? { mode: "mock" } : { mode: "mcq", filterDay: state.activeDay });
+    });
+
+    // Track genuine interactive clicks inside the lab
+    container.querySelectorAll("[data-rm],[data-pm],[data-air],.gac-band,[data-city],[data-cq],.dtm-stage-col,[data-pyr],[data-af],[data-aid],#btn-check-dtm").forEach(el => {
+      el.addEventListener("click", () => { Store.recordLabInteraction(state.activeDay); }, true);
     });
 
     container.querySelectorAll("[data-rm]").forEach(b => b.addEventListener("click", () => { rainMode = b.getAttribute("data-rm"); renderLabs(container); }));

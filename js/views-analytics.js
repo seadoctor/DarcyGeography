@@ -136,6 +136,21 @@
       </div>
 
       <!-- Parent Summary Box + Reset -->
+
+      <!-- Parent / Tutor Guided-Lock Control -->
+      <div class="card" style="border-left:4px solid var(--accent-gold);">
+        <div class="flex-between">
+          <div>
+            <div class="section-kicker">Parent / Tutor Control</div>
+            <h3 style="margin:0 0 4px;">Sequential Focus Lock (${state.parentFreeMode ? 'Temporarily Unlocked' : 'Active — Guided Mode'})</h3>
+            <div class="text-sm text-muted">Keep ON for students so each day &amp; stage is completed step-by-step in order. Toggle temporarily to preview future days.</div>
+          </div>
+          <button class="btn btn-sm ${state.parentFreeMode ? 'btn-terra' : 'btn-outline'}" id="btn-toggle-parent-free">
+            ${state.parentFreeMode ? '🔒 Restore Student Lock' : '🔓 Parent Free-Explore Mode'}
+          </button>
+        </div>
+      </div>
+
       <div class="card">
         <div class="flex-between mb-1">
           <div>
@@ -215,6 +230,18 @@
         }
       });
     }
+    const pToggle = document.getElementById("btn-toggle-parent-free");
+    if (pToggle) pToggle.addEventListener("click", () => {
+      if (!state.parentFreeMode) {
+        if (!window.confirm("Parent Preview: temporarily unlock all days & stages for inspection?")) return;
+        Store.setParentFreeMode(true);
+        Store.toast("Parent Free-Explore Mode enabled.");
+      } else {
+        Store.setParentFreeMode(false);
+        Store.toast("Student Guided Lock restored!");
+      }
+      renderAnalytics(container);
+    });
   }
 
   window.GeoApp.Views = window.GeoApp.Views || {};

@@ -1,216 +1,237 @@
 (function () {
   window.GeoApp = window.GeoApp || {};
-
-  function escapeHtml(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
+  function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
   function renderDashboard(container) {
     const Store = window.GeoApp.Store;
+    Store.ensureActiveDayValid();
     const state = Store.getState();
     const syllabus = window.GeoApp.SYLLABUS || [];
-    const readiness = Store.getOverallReadiness();
-    const activeDayObj = syllabus.find(d => d.day === state.activeDay) || syllabus[0];
-    const steps = Store.getDaySteps(activeDayObj.day);
-    const doneSteps = ["warmup", "lab", "drill", "writing"].filter(k => steps[k]).length;
+    const r = Store.getOverallReadiness();
+    const hiDay = Store.getHighestUnlockedDay();
+    const dayObj = syllabus.find(d => d.day === state.activeDay) || syllabus[0];
+    const steps = Store.getDaySteps(dayObj.day);
+    const doneSteps = Store.STAGE_KEYS.filter(k => steps[k]).length;
+    const nextStage = Store.getNextStageForDay(dayObj.day);
+    const dayDone = doneSteps === 4;
+    const hasNextDay = dayObj.day < syllabus.length;
 
-    const dayTerms = (window.GeoApp.TERMS || []).filter(t => t.day === activeDayObj.day);
-    const dayMcqs = (window.GeoApp.MCQS || []).filter(q => q.day === activeDayObj.day);
-    const weakTermCount = (window.GeoApp.TERMS || []).filter(t => {
-      const p = state.termProgress[t.id];
-      return p && p.status === "weak";
-    }).length;
+    const dayTerms = (window.GeoApp.TERMS || []).filter(t => t.day === dayObj.day);
+    const dayTermsMastered = dayTerms.filter(t => state.termProgress[t.id] && state.termProgress[t.id].status === "mastered").length;
+    const dayMcqs = (window.GeoApp.MCQS || []).filter(q => q.day === dayObj.day);
+    const dayMcqsCorrect = dayMcqs.filter(q => state.quizResults[q.id] && state.quizResults[q.id].correct).length;
+    const labCount = Store.getLabInteractions(dayObj.day);
+
+    const stages = [
+      {
+        num: 1, key: "warmup", view: "terms",
+        title: "Stage 1 · Active-Recall Key Terms",
+        desc: dayObj.day === 9
+          ? "Clear remaining weak terms or pass 3 Confusable-Pair Duels."
+          : `Master all ${dayTerms.length} key terms for Day ${dayObj.day} (${dayTermsMastered}/${dayTerms.length} mastered — zero skipping!).`,
+        time: "12–15 min",
+        opts: { day: dayObj.day }
+      },
+      {
+        num: 2, key: "lab", view: "labs",
+        title: "Stage 2 · Focused Visual Geo-Lab",
+        desc: "Explore today's assigned interactive diagram/data tool and complete at least 2 hands-on checks.",
+        time: "10–12 min",
+        opts: { labId: dayObj.labId }
+      },
+      {
+        num: 3, key: "drill", view: "practice",
+        title: dayObj.day === 9 ? "Stage 3 · 20-Question Timed Synthesis Mock" : "Stage 3 · Precision MCQ Verification",
+        desc: dayObj.day === 9
+          ? "Complete and submit the timed 20-question 2-Unit Mock Exam."
+          : `Verify real understanding on Day ${dayObj.day}'s ${dayMcqs.length} exam questions (${dayMcqsCorrect}/${dayMcqs.length} correct).`,
+        time: "10–15 min",
+        opts: dayObj.day === 9 ? { mode: "mock" } : { mode: "mcq", filterDay: dayObj.day }
+      },
+      {
+        num: 4, key: "writing", view: "writing",
+        title: "Stage 4 · 4–6 Mark Exam Writing",
+        desc: "Write a full PEE causal explanation and hit at least 75% of the mark-scheme criteria.",
+        time: "12–15 min",
+        opts: { promptId: dayObj.writingIds[0] }
+      }
+    ];
 
     container.innerHTML = `
-      <div class="card card-hero">
-        <div class="hero-grid">
-          <div>
-            <div class="pill pill-gold" style="margin-bottom:10px;">KS3 Year 8 · 9-Day Mastery Expedition</div>
-            <h1 style="font-size:1.95rem; margin-bottom:8px; line-height:1.18;">Master Key Terms, Graphs &amp; Exam Chains</h1>
-            <p style="margin:0 0 18px; font-size:0.96rem;">
-              Active recall for all <strong>66 key terms</strong>, <strong>6 interactive visual labs</strong>, and <strong>4–6 mark causal writing drills</strong> across Meteorology &amp; Development.
-            </p>
-            <div class="flex-wrap">
-              <button class="btn btn-gold" id="hero-start-day">Start Day ${activeDayObj.day} Mission →</button>
-              <button class="btn btn-outline" style="background:rgba(255,255,255,0.12); color:#FFF; border-color:rgba(255,255,255,0.28);" id="hero-retake-btn">Unit 1 Retake Check</button>
-            </div>
-          </div>
-          <div style="background:rgba(14,34,56,0.45); border:1px solid rgba(255,255,255,0.14); border-radius:16px; padding:18px 20px;">
-            <div class="flex-between mb-1">
-              <span style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:#A8C3DA;">Exam Readiness</span>
-              <span class="mono" style="font-size:1.45rem; font-weight:800; color:#FFE4A8;">${readiness.pct}%</span>
-            </div>
-            <div class="bar-track" style="background:rgba(255,255,255,0.14); height:10px; margin-bottom:14px;">
-              <div class="bar-fill" style="width:${readiness.pct}%; background:linear-gradient(90deg,#E5B24C,#4FD1A5);"></div>
-            </div>
-            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
-              <div style="background:rgba(255,255,255,0.08); padding:9px 6px; border-radius:10px;">
-                <div class="mono" style="font-size:1.05rem; font-weight:700; color:#FFF;">${readiness.termMastered}/${readiness.termTotal}</div>
-                <div style="font-size:0.72rem; color:#B9D1E4;">Terms</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.08); padding:9px 6px; border-radius:10px;">
-                <div class="mono" style="font-size:1.05rem; font-weight:700; color:#FFF;">${readiness.mcqCorrect}/${readiness.mcqTotal}</div>
-                <div style="font-size:0.72rem; color:#B9D1E4;">MCQs</div>
-              </div>
-              <div style="background:rgba(255,255,255,0.08); padding:9px 6px; border-radius:10px;">
-                <div class="mono" style="font-size:1.05rem; font-weight:700; color:#FFF;">${readiness.writingDone}/${readiness.writingTotal}</div>
-                <div style="font-size:0.72rem; color:#B9D1E4;">Essays</div>
-              </div>
-            </div>
-            ${weakTermCount > 0 ? `<div style="margin-top:10px; font-size:0.78rem; color:#FBD38D;">⚡ ${weakTermCount} weak term(s) queued for spaced review</div>` : ""}
-          </div>
-        </div>
-      </div>
+      ${state.parentFreeMode ? `
+        <div class="parent-banner">
+          <span><strong>🔓 Parent Free-Explore Mode Active</strong> — All 9 days &amp; stages are temporarily unlocked.</span>
+          <button class="btn btn-sm btn-outline" id="btn-exit-parent-mode">Return to Guided Lock</button>
+        </div>` : ""}
 
-      <!-- Active Day Mission Card -->
-      <div class="card">
-        <div class="flex-between">
-          <div>
-            <div class="section-kicker">Selected Mission · Day ${activeDayObj.day} of 9 · ${escapeHtml(activeDayObj.unit)}</div>
-            <h2 class="section-title" style="font-size:1.42rem;">${escapeHtml(activeDayObj.title)}</h2>
-          </div>
-          <div class="flex-wrap">
-            <span class="pill pill-navy">${escapeHtml(activeDayObj.lessons)}</span>
-            <span class="pill ${doneSteps === 4 ? 'pill-teal' : 'pill-sienna'} mono">${doneSteps}/4 Blocks Done</span>
-          </div>
-        </div>
-        <p class="mt-2 mb-1" style="color:var(--ink-secondary);">${escapeHtml(activeDayObj.focus)}</p>
-
-        <div class="mission-steps">
-          <div class="step-tile ${steps.warmup ? 'done' : ''}" data-launch="terms">
-            <div class="flex-between">
-              <span class="pill pill-navy">1 · 10 min</span>
-              <input type="checkbox" class="step-check" data-step="warmup" ${steps.warmup ? 'checked' : ''} aria-label="Mark Warm-up Done" style="width:20px;height:20px;cursor:pointer;">
-            </div>
-            <strong style="color:var(--bg-navy);">Key Terms Vault</strong>
-            <div class="text-sm text-muted">${activeDayObj.day === 9 ? "Review all weak terms & trap duels" : `${dayTerms.length} core terms + spaced recall`}</div>
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-sienna); margin-top:auto;">Open Deck →</span>
-          </div>
-
-          <div class="step-tile ${steps.lab ? 'done' : ''}" data-launch="labs">
-            <div class="flex-between">
-              <span class="pill pill-navy">2 · 15 min</span>
-              <input type="checkbox" class="step-check" data-step="lab" ${steps.lab ? 'checked' : ''} aria-label="Mark Lab Done" style="width:20px;height:20px;cursor:pointer;">
-            </div>
-            <strong style="color:var(--bg-navy);">Visual Geo-Lab</strong>
-            <div class="text-sm text-muted">Explore diagrams, maps, climate graphs or DTM tables</div>
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-sienna); margin-top:auto;">Open Lab →</span>
-          </div>
-
-          <div class="step-tile ${steps.drill ? 'done' : ''}" data-launch="practice">
-            <div class="flex-between">
-              <span class="pill pill-navy">3 · 15 min</span>
-              <input type="checkbox" class="step-check" data-step="drill" ${steps.drill ? 'checked' : ''} aria-label="Mark Drill Done" style="width:20px;height:20px;cursor:pointer;">
-            </div>
-            <strong style="color:var(--bg-navy);">Precision Practice</strong>
-            <div class="text-sm text-muted">${activeDayObj.day === 9 ? "20-Q Full Timed Mock Exam" : `${dayMcqs.length} MCQs + Trap Duels & Cloze`}</div>
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-sienna); margin-top:auto;">Start Drill →</span>
-          </div>
-
-          <div class="step-tile ${steps.writing ? 'done' : ''}" data-launch="writing">
-            <div class="flex-between">
-              <span class="pill pill-navy">4 · 15 min</span>
-              <input type="checkbox" class="step-check" data-step="writing" ${steps.writing ? 'checked' : ''} aria-label="Mark Writing Done" style="width:20px;height:20px;cursor:pointer;">
-            </div>
-            <strong style="color:var(--bg-navy);">4–6 Mark Writing</strong>
-            <div class="text-sm text-muted">Build Point → Explain → Example with live rubric</div>
-            <span style="font-size:0.8rem; font-weight:700; color:var(--accent-sienna); margin-top:auto;">Open Studio →</span>
-          </div>
-        </div>
-      </div>
-
-      ${activeDayObj.day === 9 ? `
-      <div class="card" style="border-left:5px solid var(--accent-teal); background:#F5FBF8;">
-        <div class="section-kicker" style="color:var(--accent-teal);">Spring Term Bridge · Next Topic Preview</div>
-        <h3 style="margin-bottom:6px;">How Meteorology Connects Directly to Biomes</h3>
-        <p class="text-sm" style="margin:0; color:var(--ink-secondary);">
-          In Spring Term, Year 8 moves straight into <strong>Global Biomes</strong> (Tropical Rainforests, Hot Deserts, Coral Reefs &amp; Species Extinction). Because you have now mastered <strong>Differential Heating, the Hadley Cell (0° rising low pressure vs 30° sinking high pressure), and Climate Graphs</strong>, you already understand <em>why</em> rainforests sit on the Equator and hot deserts sit at 30° N/S!
-        </p>
-      </div>` : ""}
-
-      <!-- 9-Day Expedition Map -->
-      <div class="section-header mt-3">
-        <div>
-          <div class="section-kicker">Complete Roadmap</div>
-          <h2 class="section-title" style="font-size:1.38rem;">9-Day Revision Plan</h2>
-        </div>
-        <span class="text-muted">Tap any day to preview &amp; launch its targeted deck, lab &amp; writing task</span>
-      </div>
-
-      <div class="day-grid">
-        ${syllabus.map(d => {
-          const st = Store.getDaySteps(d.day);
-          const count = ["warmup", "lab", "drill", "writing"].filter(k => st[k]).length;
-          const isDone = count === 4;
-          const isAct = d.day === state.activeDay;
+      <!-- Compact Single-Row Journey Stepper (No Grid Distraction!) -->
+      <div class="journey-strip" aria-label="9-Day Progression Path">
+        ${syllabus.map((d, i) => {
+          const done = Store.isDayComplete(d.day);
+          const unlocked = Store.isDayUnlocked(d.day);
+          const isCur = d.day === state.activeDay;
+          const cls = isCur ? "current" : (done ? "done" : (unlocked ? "" : "locked"));
+          const icon = done ? "✓" : (unlocked ? (isCur ? "●" : "○") : "🔒");
           return `
-            <div class="day-card ${isAct ? 'active-day' : ''} ${isDone ? 'completed-day' : ''}" data-select-day="${d.day}">
-              <div class="day-num">
-                <span>DAY ${d.day} · ${d.estimatedMin}m</span>
-                <span class="pill ${isDone ? 'pill-teal' : (count > 0 ? 'pill-gold' : 'pill-navy')}" style="padding:2px 8px; font-size:0.7rem;">
-                  ${isDone ? "✓ Complete" : `${count}/4`}
-                </span>
-              </div>
-              <div class="day-title">${escapeHtml(d.title)}</div>
-              <div class="day-meta">${escapeHtml(d.lessons)}</div>
-            </div>
+            <button class="journey-node ${cls}" data-jday="${d.day}">
+              <span>${icon}</span><span>Day ${d.day}</span>
+            </button>
+            ${i < syllabus.length - 1 ? '<span class="journey-arrow">→</span>' : ''}
           `;
         }).join("")}
       </div>
+
+      <!-- Focused Today's Mission Hero -->
+      <div class="card card-hero">
+        <div class="hero-grid">
+          <div>
+            <div class="pill pill-gold" style="margin-bottom:10px;">
+              ${esc(dayObj.unit)} · Day ${dayObj.day} of ${syllabus.length}
+            </div>
+            <h1 style="font-size:1.88rem; margin-bottom:8px; line-height:1.18;">${esc(dayObj.title)}</h1>
+            <p style="margin:0 0 18px; font-size:0.95rem;">${esc(dayObj.focus)}</p>
+            <div class="flex-wrap">
+              ${!dayDone ? `
+                <button class="btn btn-gold" id="btn-hero-next">
+                  ${doneSteps === 0 ? `Start Day ${dayObj.day} · Stage 1 →` : `Continue Stage ${nextStage.index + 1}: ${nextStage.label} →`}
+                </button>
+              ` : hasNextDay ? `
+                <button class="btn btn-gold" id="btn-hero-nextday">🎉 Day ${dayObj.day} Complete! Unlock Day ${dayObj.day + 1} →</button>
+              ` : `
+                <button class="btn btn-gold" id="btn-hero-stats">🏆 Expedition Complete! View Final Report →</button>
+              `}
+            </div>
+          </div>
+
+          <div style="background:rgba(13,34,56,0.52); border:1px solid rgba(255,255,255,0.16); border-radius:16px; padding:18px 20px;">
+            <div class="flex-between mb-1">
+              <span style="font-size:0.78rem; text-transform:uppercase; letter-spacing:0.08em; color:#A8C3DA;">Day ${dayObj.day} Mission Progress</span>
+              <span class="mono" style="font-size:1.35rem; font-weight:800; color:#FFE4A8;">${doneSteps} / 4</span>
+            </div>
+            <div class="bar-track" style="background:rgba(255,255,255,0.16); height:10px; margin-bottom:14px;">
+              <div class="bar-fill" style="width:${(doneSteps/4)*100}%; background:linear-gradient(90deg,#4FD1A5,#E3A73A);"></div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; text-align:center;">
+              <div style="background:rgba(255,255,255,0.08); padding:8px 6px; border-radius:10px;">
+                <div class="mono" style="font-size:1rem; font-weight:700; color:#FFF;">${r.pct}%</div>
+                <div style="font-size:0.7rem; color:#B7CCE0;">Overall</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); padding:8px 6px; border-radius:10px;">
+                <div class="mono" style="font-size:1rem; font-weight:700; color:#FFF;">${r.mcqCorrect}/${r.mcqTotal}</div>
+                <div style="font-size:0.7rem; color:#B7CCE0;">MCQs</div>
+              </div>
+              <div style="background:rgba(255,255,255,0.08); padding:8px 6px; border-radius:10px;">
+                <div class="mono" style="font-size:1rem; font-weight:700; color:#FFF;">${r.writingDone}/${r.writingTotal}</div>
+                <div style="font-size:0.7rem; color:#B7CCE0;">Essays</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vertical 4-Stage Sequential Pipeline -->
+      <div class="card">
+        <div class="flex-between mb-1">
+          <div>
+            <div class="section-kicker">Step-by-Step Guided Flow · Complete Each Stage in Order</div>
+            <h2 class="section-title" style="font-size:1.36rem;">Day ${dayObj.day} Checklist (${esc(dayObj.lessons)})</h2>
+          </div>
+          <span class="pill pill-navy mono">Est. ${dayObj.estimatedMin} min</span>
+        </div>
+
+        <div class="stage-pipeline">
+          ${stages.map((st, idx) => {
+            const done = !!steps[st.key];
+            const unlocked = Store.isStageUnlocked(dayObj.day, st.key);
+            const isUpNext = !done && nextStage && nextStage.key === st.key;
+            const cls = done ? "done" : (isUpNext ? "active" : (unlocked ? "" : "locked"));
+            return `
+              <div class="stage-card ${cls}">
+                <div style="display:flex; align-items:flex-start; gap:14px; flex:1;">
+                  <div class="stage-num-badge">${done ? "✓" : (unlocked ? st.num : "🔒")}</div>
+                  <div>
+                    <div class="flex-wrap" style="gap:8px; margin-bottom:4px;">
+                      <strong style="font-size:1.03rem; color:var(--bg-navy);">${esc(st.title)}</strong>
+                      <span class="pill ${done ? 'pill-sage' : (isUpNext ? 'pill-terra' : 'pill-navy')}" style="font-size:0.7rem;">
+                        ${done ? '✓ Completed' : (isUpNext ? '▶ Up Next' : (unlocked ? 'Unlocked' : `🔒 Finish Stage ${st.num - 1} First`))}
+                      </span>
+                      <span class="text-sm text-muted">· ${st.time}</span>
+                    </div>
+                    <div class="text-sm" style="color:var(--ink-secondary);">${esc(st.desc)}</div>
+                  </div>
+                </div>
+                <div style="flex-shrink:0;">
+                  ${unlocked ? `
+                    <button class="btn btn-sm ${isUpNext ? 'btn-primary' : 'btn-outline'}" data-launch-stage="${idx}">
+                      ${done ? 'Review Stage' : 'Start Stage →'}
+                    </button>
+                  ` : `
+                    <button class="btn btn-sm btn-outline" disabled>🔒 Locked</button>
+                  `}
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      </div>
+
+      ${dayDone && hasNextDay ? `
+        <div class="handoff-banner">
+          <div>
+            <h3>🎉 Day ${dayObj.day} Mission Complete!</h3>
+            <p>All 4 stages verified. Day ${dayObj.day + 1} is now unlocked — or copy today's Parent Summary first!</p>
+          </div>
+          <div class="flex-wrap">
+            <button class="btn btn-outline" style="background:rgba(255,255,255,0.16); color:#FFF; border-color:rgba(255,255,255,0.35);" id="btn-daydone-stats">📋 Parent Summary</button>
+            <button class="btn btn-gold" id="btn-daydone-next">Go to Day ${dayObj.day + 1} →</button>
+          </div>
+        </div>
+      ` : ""}
     `;
 
-    // Bindings
-    container.querySelectorAll("[data-select-day]").forEach(card => {
-      card.addEventListener("click", () => {
-        state.activeDay = Number(card.getAttribute("data-select-day"));
+    // Bind Journey Stepper
+    container.querySelectorAll("[data-jday]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const targetDay = Number(btn.getAttribute("data-jday"));
+        if (!Store.isDayUnlocked(targetDay)) {
+          Store.toast(`Finish all 4 stages of Day ${hiDay} first to unlock Day ${targetDay}!`);
+          return;
+        }
+        state.activeDay = targetDay;
         Store.saveState();
         renderDashboard(container);
       });
     });
 
-    container.querySelectorAll(".step-check").forEach(chk => {
-      chk.addEventListener("click", e => {
-        e.stopPropagation();
-        const step = chk.getAttribute("data-step");
-        Store.setDayStep(activeDayObj.day, step, chk.checked);
-        renderDashboard(container);
-        Store.toast(chk.checked ? "Mission block checked off!" : "Block unchecked");
+    // Bind Stage Launch buttons
+    container.querySelectorAll("[data-launch-stage]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const st = stages[Number(btn.getAttribute("data-launch-stage"))];
+        window.GeoApp.navigate(st.view, st.opts);
       });
     });
 
-    container.querySelectorAll(".step-tile").forEach(tile => {
-      tile.addEventListener("click", () => {
-        const target = tile.getAttribute("data-launch");
-        if (target === "terms") {
-          window.GeoApp.navigate("terms", { filterDay: activeDayObj.day === 9 ? "weak" : activeDayObj.day });
-        } else if (target === "labs") {
-          window.GeoApp.navigate("labs", { labId: activeDayObj.labId });
-        } else if (target === "practice") {
-          if (activeDayObj.day === 9) window.GeoApp.navigate("practice", { mode: "mock" });
-          else if (activeDayObj.day === 4) window.GeoApp.navigate("practice", { mode: "retake" });
-          else window.GeoApp.navigate("practice", { mode: "mcq", filterDay: activeDayObj.day });
-        } else if (target === "writing") {
-          window.GeoApp.navigate("writing", { promptId: activeDayObj.writingIds[0] });
-        }
+    const hNext = document.getElementById("btn-hero-next");
+    if (hNext && nextStage) {
+      hNext.addEventListener("click", () => {
+        const st = stages[nextStage.index];
+        window.GeoApp.navigate(st.view, st.opts);
       });
-    });
+    }
 
-    const startBtn = document.getElementById("hero-start-day");
-    if (startBtn) {
-      startBtn.addEventListener("click", () => {
-        window.GeoApp.navigate("terms", { filterDay: activeDayObj.day === 9 ? "weak" : activeDayObj.day });
-      });
+    function goNextDay() {
+      state.activeDay = Math.min(syllabus.length, dayObj.day + 1);
+      Store.saveState();
+      renderDashboard(container);
     }
-    const retakeBtn = document.getElementById("hero-retake-btn");
-    if (retakeBtn) {
-      retakeBtn.addEventListener("click", () => {
-        window.GeoApp.navigate("practice", { mode: "retake" });
-      });
-    }
+    const hnd = document.getElementById("btn-hero-nextday");
+    if (hnd) hnd.addEventListener("click", goNextDay);
+    const ddn = document.getElementById("btn-daydone-next");
+    if (ddn) ddn.addEventListener("click", goNextDay);
+    const hs = document.getElementById("btn-hero-stats");
+    if (hs) hs.addEventListener("click", () => window.GeoApp.navigate("analytics"));
+    const dds = document.getElementById("btn-daydone-stats");
+    if (dds) dds.addEventListener("click", () => window.GeoApp.navigate("analytics"));
   }
 
   window.GeoApp.Views = window.GeoApp.Views || {};

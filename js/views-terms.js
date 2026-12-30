@@ -1,174 +1,165 @@
 (function () {
   window.GeoApp = window.GeoApp || {};
 
-  let subMode = "deck";      // "deck" | "duels" | "glossary"
-  let deckFilter = "day";    // "day" | "all" | "u1" | "u2" | "weak"
-  let deckIndex = 0;
+  let subMode = "deck";
+  let queueDay = null;
+  let sessionQueue = [];     // array of term IDs for current guided session
+  let sessionTotal = 0;
   let cardFlipped = false;
-  let duelIdx = 0;
-  let duelStreak = 0;
-  let duelAnswered = null;
+  let recallCountdown = 0;
+  let recallTimerId = null;
+  let duelIdx = 0, duelStreak = 0, duelAnswered = null;
   let glossaryQuery = "";
-  let glossaryUnit = "all";
 
-  function escapeHtml(s) {
-    return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+  function clearRecallTimer() {
+    if (recallTimerId) { clearInterval(recallTimerId); recallTimerId = null; }
   }
 
-  function getFilteredTerms() {
+  function startRecallCountdown() {
+    clearRecallTimer();
+    recallCountdown = 3; // 3-second gentle active recall pause
+    recallTimerId = setInterval(() => {
+      recallCountdown = Math.max(0, recallCountdown - 1);
+      const btn = document.getElementById("btn-flip-card");
+      const hint = document.getElementById("recall-hint");
+      if (recallCountdown === 0) {
+        clearRecallTimer();
+        if (btn) { btn.disabled = false; btn.textContent = "Flip to Check Answer"; }
+        if (hint) hint.textContent = "Ready — tap to check your spoken definition!";
+      } else {
+        if (btn) btn.textContent = `Say definition aloud first… (${recallCountdown}s)`;
+      }
+    }, 1000);
+  }
+
+  function initSessionQueue(day, forceAll) {
     const terms = window.GeoApp.TERMS || [];
     const state = window.GeoApp.Store.getState();
-    let list = terms.slice();
-
-    if (deckFilter === "day") {
-      const activeDay = state.activeDay;
-      if (activeDay === 9) {
-        list = terms.filter(t => {
-          const p = state.termProgress[t.id];
-          return !p || p.status !== "mastered";
-        });
-      } else {
-        const todayTerms = terms.filter(t => t.day === activeDay);
-        // Spaced Repetition interleaving: prepend up to 3 weak terms from earlier days!
-        const weakPrev = terms.filter(t => {
-          const p = state.termProgress[t.id];
-          return t.day < activeDay && p && p.status === "weak";
-        }).slice(0, 3);
-        list = weakPrev.concat(todayTerms);
-      }
-    } else if (deckFilter === "u1") {
-      list = terms.filter(t => t.unit === 1);
-    } else if (deckFilter === "u2") {
-      list = terms.filter(t => t.unit === 2);
-    } else if (deckFilter === "weak") {
-      list = terms.filter(t => {
-        const p = state.termProgress[t.id];
-        return !p || p.status === "weak" || p.status === "learning";
-      });
+    queueDay = day;
+    let list;
+    if (day === 9) {
+      list = terms.filter(t => !state.termProgress[t.id] || state.termProgress[t.id].status !== "mastered");
+      if (!list.length && forceAll) list = terms.slice(0, 10);
+    } else {
+      const todayAll = terms.filter(t => t.day === day);
+      const todayPending = todayAll.filter(t => !state.termProgress[t.id] || state.termProgress[t.id].status !== "mastered");
+      const weakPrev = terms.filter(t => t.day < day && state.termProgress[t.id] && state.termProgress[t.id].status === "weak").slice(0, 2);
+      list = forceAll ? todayAll : weakPrev.concat(todayPending);
     }
-
-    // Sort weak & unseen first
-    const rank = { weak: 0, new: 1, learning: 2, mastered: 3 };
-    list.sort((a, b) => {
-      const pa = (state.termProgress[a.id] && state.termProgress[a.id].status) || "new";
-      const pb = (state.termProgress[b.id] && state.termProgress[b.id].status) || "new";
-      return rank[pa] - rank[pb];
-    });
-    return list;
+    sessionQueue = list.map(t => t.id);
+    sessionTotal = Math.max(sessionQueue.length, terms.filter(t => t.day === day).length);
+    cardFlipped = false;
   }
 
   function renderTerms(container, opts) {
     const Store = window.GeoApp.Store;
     const state = Store.getState();
-
-    if (opts && opts.filterDay) {
-      subMode = "deck";
-      deckFilter = opts.filterDay === "weak" ? "weak" : "day";
-      deckIndex = 0;
-      cardFlipped = false;
+    const day = state.activeDay;
+    const dayObj = (window.GeoApp.SYLLABUS || []).find(d => d.day === day) || window.GeoApp.SYLLABUS[0];
+    if (opts && opts.day) {
+      subMode = day === 9 && (window.GeoApp.TERMS || []).every(t => state.termProgress[t.id] && state.termProgress[t.id].status === "mastered") ? "duels" : "deck";
+      initSessionQueue(day, false);
+    } else if (queueDay !== day) {
+      initSessionQueue(day, false);
     }
 
-    const headerHtml = `
-      <div class="section-header">
+    const steps = Store.getDaySteps(day);
+    const stageDone = !!steps.warmup;
+    const dayTerms = (window.GeoApp.TERMS || []).filter(t => t.day === day);
+    const masteredToday = dayTerms.filter(t => state.termProgress[t.id] && state.termProgress[t.id].status === "mastered").length;
+    const curId = sessionQueue[0];
+    const current = curId ? (window.GeoApp.TERMS || []).find(t => t.id === curId) : null;
+
+    if (subMode === "deck" && current && !cardFlipped && !recallTimerId && recallCountdown === 0) {
+      // fresh unflipped card -> start 3s active recall pause
+      startRecallCountdown();
+    } else if (cardFlipped || !current || subMode !== "deck") {
+      clearRecallTimer();
+    }
+
+    const ribbon = window.GeoApp.renderGuidedRibbon(0, "Active-Recall Key Terms");
+
+    const handoff = stageDone ? `
+      <div class="handoff-banner">
         <div>
-          <div class="section-kicker">Foundation Pillar · 66 Official Key Terms</div>
-          <h2 class="section-title">Key Terms Vault &amp; Trap Duels</h2>
+          <h3>✓ Stage 1 Complete — All Day ${day} Key Terms Mastered!</h3>
+          <p>Great active recall! Stage 2 (Visual Geo-Lab) is now unlocked.</p>
         </div>
-        <div class="segmented">
-          <button class="seg-btn ${subMode === 'deck' ? 'active' : ''}" data-sub="deck">Active Recall Deck</button>
-          <button class="seg-btn ${subMode === 'duels' ? 'active' : ''}" data-sub="duels">⚡ Trap Duels (12)</button>
-          <button class="seg-btn ${subMode === 'glossary' ? 'active' : ''}" data-sub="glossary">Atlas Glossary</button>
-        </div>
+        <button class="btn btn-gold" id="btn-to-stage2">Continue to Stage 2: Visual Lab →</button>
       </div>
-    `;
+    ` : "";
 
-    let bodyHtml = "";
-
+    let body = "";
     if (subMode === "deck") {
-      const deck = getFilteredTerms();
-      if (deckIndex >= deck.length) deckIndex = 0;
-      const cur = deck[deckIndex];
-      const prog = cur ? (state.termProgress[cur.id] || { status: "new" }) : null;
-      const statusBadge = prog
-        ? (prog.status === "mastered" ? '<span class="pill pill-teal">✓ Mastered</span>'
-          : prog.status === "weak" ? '<span class="pill pill-danger">⚡ Weak · Priority</span>'
-          : prog.status === "learning" ? '<span class="pill pill-gold">In Progress</span>'
-          : '<span class="pill pill-navy">New Term</span>')
-        : "";
-
-      bodyHtml = `
+      const donePct = dayTerms.length ? Math.round((masteredToday / dayTerms.length) * 100) : (stageDone ? 100 : 0);
+      body = `
         <div class="card">
-          <div class="flex-between mb-2">
-            <div class="flex-wrap">
-              <button class="btn btn-sm ${deckFilter === 'day' ? 'btn-primary' : 'btn-outline'}" data-df="day">Day ${state.activeDay} + Spaced</button>
-              <button class="btn btn-sm ${deckFilter === 'weak' ? 'btn-accent' : 'btn-outline'}" data-df="weak">Unmastered Queue</button>
-              <button class="btn btn-sm ${deckFilter === 'u1' ? 'btn-primary' : 'btn-outline'}" data-df="u1">Unit 1 (36)</button>
-              <button class="btn btn-sm ${deckFilter === 'u2' ? 'btn-primary' : 'btn-outline'}" data-df="u2">Unit 2 (30)</button>
-              <button class="btn btn-sm ${deckFilter === 'all' ? 'btn-primary' : 'btn-outline'}" data-df="all">All 66</button>
+          <div class="flex-between mb-1">
+            <div>
+              <span class="pill pill-navy">Day ${day} Focused Queue</span>
+              <span class="text-sm text-muted" style="margin-left:8px;">Cards rated "Needs Practice" loop back automatically — zero cards skipped!</span>
             </div>
-            <span class="mono text-muted">${deck.length ? (deckIndex + 1) + " / " + deck.length : "0 / 0"}</span>
+            <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayTerms.length ? `${masteredToday} / ${dayTerms.length} Mastered` : `${sessionQueue.length} Remaining`}</span>
           </div>
+          <div class="bar-track mb-2"><div class="bar-fill sage" style="width:${donePct}%;"></div></div>
 
-          ${cur ? `
+          ${current ? `
             <div class="flashcard-stage">
               <div class="flashcard ${cardFlipped ? 'flipped' : ''}" id="active-flashcard">
                 <div class="flashcard-face">
                   <div class="flex-between">
-                    <span class="pill pill-navy">Unit ${cur.unit} · Day ${cur.day}</span>
+                    <span class="pill pill-navy">${esc(current.lesson)} · Day ${current.day}</span>
                     <div class="flex-wrap">
-                      ${statusBadge}
-                      <button class="btn btn-sm btn-outline" id="btn-speak-term" title="Hear British English pronunciation">🔊 Listen</button>
+                      <span class="pill pill-gold mono">${sessionQueue.length} left in queue</span>
+                      <button class="btn btn-sm btn-outline" id="btn-speak-term">🔊 Listen</button>
                     </div>
                   </div>
                   <div style="text-align:center; padding:18px 0;">
-                    <div class="text-muted" style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em;">Can you define this term aloud before flipping?</div>
-                    <div class="term-word">${escapeHtml(cur.term)}</div>
+                    <div class="text-muted text-sm" style="text-transform:uppercase; letter-spacing:0.08em;">Speak the exact definition aloud before flipping</div>
+                    <div class="term-word">${esc(current.term)}</div>
                   </div>
                   <div class="flex-between text-muted text-sm">
-                    <span>Tap anywhere on card to flip</span>
-                    <span>Active Recall Mode</span>
+                    <span id="recall-hint">${recallCountdown > 0 ? "Pause & recall the key words aloud…" : "Ready — tap to check your spoken definition!"}</span>
+                    <span>5-Second Rule</span>
                   </div>
                 </div>
 
                 <div class="flashcard-face flashcard-back">
                   <div class="flex-between">
-                    <strong style="color:var(--bg-navy); font-family:var(--font-serif); font-size:1.15rem;">${escapeHtml(cur.term)}</strong>
+                    <strong style="color:var(--bg-navy); font-family:var(--font-serif); font-size:1.14rem;">${esc(current.term)}</strong>
                     <button class="btn btn-sm btn-outline" id="btn-speak-back">🔊</button>
                   </div>
-                  <div style="margin:10px 0;">
-                    <div style="font-size:1.02rem; font-weight:600; color:var(--ink-primary); margin-bottom:10px;">${escapeHtml(cur.def)}</div>
-                    <div style="font-size:0.88rem; color:var(--ink-secondary); background:var(--bg-subtle); padding:9px 12px; border-radius:9px; margin-bottom:10px;">
-                      <strong>Real Example:</strong> ${escapeHtml(cur.example)}
-                    </div>
-                    <div class="trap-callout">
-                      <strong>⚠️ Exam Trap:</strong> ${escapeHtml(cur.trap)}
-                    </div>
+                  <div style="margin:12px 0;">
+                    <div class="text-sm text-muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.06em;">Full-Mark Definition</div>
+                    <p style="margin:4px 0 12px; font-size:0.98rem;">${esc(current.def)}</p>
+                    <div class="trap-callout"><strong>⚠️ Examiner Trap:</strong> ${esc(current.trap)}</div>
                   </div>
-                  <div class="text-muted text-sm">Rate your recall honestly below to schedule spaced review.</div>
+                  <div class="text-muted text-sm">Be honest! If you missed key words, tap Needs Practice so it loops back.</div>
                 </div>
               </div>
             </div>
 
-            <div class="flex-wrap" style="justify-content:center; gap:12px; margin-top:16px;">
+            <div class="flex-wrap" style="justify-content:center; gap:12px;">
               ${!cardFlipped ? `
-                <button class="btn btn-primary" id="btn-flip-now" style="min-width:220px;">Flip to Check Definition</button>
+                <button class="btn btn-primary" id="btn-flip-card" ${recallCountdown > 0 ? 'disabled' : ''} style="min-width:250px;">
+                  ${recallCountdown > 0 ? `Say definition aloud first… (${recallCountdown}s)` : 'Flip to Check Answer'}
+                </button>
               ` : `
-                <button class="btn btn-accent" data-rate="again">✕ Needs Practice (Redo Soon)</button>
-                <button class="btn btn-gold" data-rate="hard">◐ Almost There</button>
-                <button class="btn btn-teal" data-rate="good">✓ Nailed It (Mastered)</button>
+                <button class="btn btn-terra" data-rate="again">✕ Needs Practice (Loop Back)</button>
+                <button class="btn btn-gold" data-rate="hard">◐ Almost There (Loop Back)</button>
+                <button class="btn btn-sage" data-rate="good">✓ Said It Accurately</button>
               `}
             </div>
-
-            <div class="flex-between mt-3" style="border-top:1px solid var(--border-light); padding-top:14px;">
-              <button class="btn btn-sm btn-ghost" id="btn-prev-card">← Previous</button>
-              <button class="btn btn-sm btn-outline" id="btn-mark-warmup">✓ Mark Day ${state.activeDay} Terms Block Complete</button>
-              <button class="btn btn-sm btn-ghost" id="btn-next-card">Skip →</button>
-            </div>
           ` : `
-            <div style="text-align:center; padding:36px 16px;">
-              <h3>🎉 Every term in this queue is mastered!</h3>
-              <p class="text-muted">Switch to Trap Duels or another unit to keep your recall razor sharp.</p>
-              <button class="btn btn-primary mt-1" data-df="all">Review All 66 Terms</button>
+            <div style="text-align:center; padding:26px 14px;">
+              <h3 style="margin-bottom:6px;">🎉 Day ${day} Key Terms Queue Cleared!</h3>
+              <p class="text-muted mb-2">Every single term for Day ${day} has been actively recalled with zero skipped cards.</p>
+              <div class="flex-wrap" style="justify-content:center;">
+                <button class="btn btn-outline btn-sm" id="btn-replay-day-cards">Review Day ${day} Cards Again</button>
+                <button class="btn btn-primary" id="btn-to-stage2-b">Proceed to Stage 2: Visual Lab →</button>
+              </div>
             </div>
           `}
         </div>
@@ -176,214 +167,128 @@
     } else if (subMode === "duels") {
       const duels = window.GeoApp.DUELS || [];
       const d = duels[duelIdx % duels.length];
-      bodyHtml = `
+      body = `
         <div class="card">
           <div class="flex-between mb-2">
-            <div>
-              <span class="pill pill-sienna">Examiner Confusable-Pair Drill</span>
-              <span class="pill pill-navy">Unit ${d.unit}</span>
-            </div>
-            <div class="flex-wrap">
-              <span class="pill pill-teal mono">Streak: ${duelStreak}</span>
-              <span class="mono text-muted">${(duelIdx % duels.length) + 1} / ${duels.length}</span>
-            </div>
+            <span class="pill pill-terra">Confusable-Pair Duel</span>
+            <span class="pill pill-sage mono">Solved: ${state.duelCorrectCount || 0}</span>
           </div>
-
-          <h3 style="font-size:1.25rem; margin:14px 0 8px;">Which exact term matches this description?</h3>
-          <div style="background:var(--bg-subtle); padding:18px 20px; border-radius:14px; font-size:1.05rem; font-weight:500; color:var(--bg-navy); border-left:4px solid var(--bg-navy);">
-            "${escapeHtml(d.prompt)}"
-          </div>
-
+          <div style="background:var(--bg-subtle); padding:16px 18px; border-radius:12px; border-left:4px solid var(--bg-navy); font-weight:500;">"${esc(d.prompt)}"</div>
           <div class="grid-2 mt-2">
-            ${d.pair.map((label, idx) => {
+            ${d.pair.map((lbl, idx) => {
               let cls = "option-btn";
-              if (duelAnswered !== null) {
-                if (idx === d.ans) cls += " correct";
-                else if (idx === duelAnswered && idx !== d.ans) cls += " wrong";
-              }
-              return `
-                <button class="${cls}" style="justify-content:center; text-align:center; min-height:76px; font-weight:700; font-size:1.04rem;" data-duel-pick="${idx}" ${duelAnswered !== null ? 'disabled' : ''}>
-                  ${escapeHtml(label)}
-                </button>`;
+              if (duelAnswered !== null) { if (idx === d.ans) cls += " correct"; else if (idx === duelAnswered) cls += " wrong"; }
+              return `<button class="${cls}" style="justify-content:center; text-align:center; min-height:70px; font-weight:700;" data-duel="${idx}" ${duelAnswered!==null?'disabled':''}>${esc(lbl)}</button>`;
             }).join("")}
           </div>
-
           ${duelAnswered !== null ? `
-            <div class="mt-2" style="padding:14px 16px; border-radius:12px; background:${duelAnswered === d.ans ? 'var(--accent-teal-soft)' : 'var(--accent-danger-soft)'};">
-              <strong>${duelAnswered === d.ans ? '✓ Spot-on precision!' : '✕ Watch that exam trap!'}</strong>
-              <div class="mt-1">${escapeHtml(d.why)}</div>
+            <div class="mt-2 ${duelAnswered===d.ans?'markscheme-callout':'trap-callout'}" style="background:${duelAnswered===d.ans?'var(--accent-sage-soft)':'var(--accent-terra-soft)'}; padding:12px 15px; border-radius:10px;">
+              <strong>${duelAnswered===d.ans?'✓ Spot-on!':'✕ Careful:'}</strong> ${esc(d.why)}
             </div>
-            <div class="mt-2" style="text-align:right;">
-              <button class="btn btn-primary" id="btn-next-duel">Next Confusable Pair →</button>
-            </div>
+            <div class="mt-2" style="text-align:right;"><button class="btn btn-primary btn-sm" id="btn-next-duel">Next Pair →</button></div>
           ` : ""}
         </div>
       `;
     } else {
-      const terms = (window.GeoApp.TERMS || []).filter(t => {
-        const matchUnit = glossaryUnit === "all" || String(t.unit) === glossaryUnit;
-        const q = glossaryQuery.trim().toLowerCase();
-        const matchQ = !q || t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q);
-        return matchUnit && matchQ;
-      });
-
-      bodyHtml = `
+      const q = glossaryQuery.trim().toLowerCase();
+      const filtered = (window.GeoApp.TERMS || []).filter(t =>
+        (state.parentFreeMode || t.day <= Store.getHighestUnlockedDay()) &&
+        (!q || t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q))
+      );
+      body = `
         <div class="card">
-          <div class="flex-between mb-2">
-            <input type="search" id="glossary-search" value="${escapeHtml(glossaryQuery)}" placeholder="Search key terms, definitions, or exam traps…" style="flex:1; min-width:220px; min-height:42px; padding:8px 14px; border:1.5px solid var(--border-strong); border-radius:10px; font-size:0.94rem;">
-            <div class="flex-wrap">
-              <button class="btn btn-sm ${glossaryUnit==='all'?'btn-primary':'btn-outline'}" data-gu="all">All (${(window.GeoApp.TERMS||[]).length})</button>
-              <button class="btn btn-sm ${glossaryUnit==='1'?'btn-primary':'btn-outline'}" data-gu="1">Unit 1</button>
-              <button class="btn btn-sm ${glossaryUnit==='2'?'btn-primary':'btn-outline'}" data-gu="2">Unit 2</button>
-            </div>
-          </div>
-
+          <input type="search" id="geo-gloss-q" value="${esc(glossaryQuery)}" placeholder="Search unlocked key terms…" style="width:100%; min-height:42px; padding:8px 14px; border:1.5px solid var(--border-strong); border-radius:10px; margin-bottom:14px;">
           <div class="grid-2">
-            ${terms.map(t => {
-              const p = state.termProgress[t.id];
-              const st = p ? p.status : "new";
-              const dot = st === "mastered" ? "pill-teal" : st === "weak" ? "pill-danger" : st === "learning" ? "pill-gold" : "pill-navy";
-              return `
-                <div style="border:1px solid var(--border-light); border-radius:12px; padding:14px 16px; background:#FDFCF9;">
-                  <div class="flex-between mb-1">
-                    <strong style="color:var(--bg-navy); font-family:var(--font-serif); font-size:1.05rem;">${escapeHtml(t.term)}</strong>
-                    <div class="flex-wrap" style="gap:6px;">
-                      <span class="pill ${dot}" style="font-size:0.7rem;">${st}</span>
-                      <button class="btn btn-sm btn-ghost" data-speak="${escapeHtml(t.term)}" style="min-height:28px; padding:2px 7px;">🔊</button>
-                    </div>
-                  </div>
-                  <div class="text-sm" style="color:var(--ink-primary); margin-bottom:8px;">${escapeHtml(t.def)}</div>
-                  <div class="trap-callout" style="font-size:0.8rem; padding:7px 10px;">⚠️ ${escapeHtml(t.trap)}</div>
-                </div>
-              `;
-            }).join("")}
+            ${filtered.map(t => `
+              <div style="border:1px solid var(--border-light); border-radius:12px; padding:13px 15px; background:#FDFCF9;">
+                <strong style="color:var(--bg-navy); font-family:var(--font-serif);">${esc(t.term)}</strong>
+                <div class="text-sm mt-1 mb-1">${esc(t.def)}</div>
+                <div class="trap-callout" style="font-size:0.8rem; padding:6px 9px;">⚠️ ${esc(t.trap)}</div>
+              </div>`).join("")}
           </div>
         </div>
       `;
     }
 
-    container.innerHTML = headerHtml + bodyHtml;
+    container.innerHTML = ribbon + handoff + `
+      <div class="section-header">
+        <div>
+          <div class="section-kicker">Stage 1 · Active Recall &amp; Trap Elimination</div>
+          <h2 class="section-title">Day ${day} Key Terms</h2>
+        </div>
+        <div class="segmented">
+          <button class="seg-btn ${subMode==='deck'?'active':''}" data-sub="deck">Day ${day} Cards</button>
+          <button class="seg-btn ${subMode==='duels'?'active':''}" data-sub="duels">⚡ Trap Duels</button>
+          <button class="seg-btn ${subMode==='glossary'?'active':''}" data-sub="glossary">Unlocked Glossary</button>
+        </div>
+      </div>
+      ${body}
+    `;
 
-    // Sub-tab switching
-    container.querySelectorAll("[data-sub]").forEach(b => {
-      b.addEventListener("click", () => {
-        subMode = b.getAttribute("data-sub");
-        renderTerms(container);
-      });
-    });
+    container.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => { clearRecallTimer(); recallCountdown = 0; subMode = b.getAttribute("data-sub"); renderTerms(container); }));
 
-    // Deck filters
-    container.querySelectorAll("[data-df]").forEach(b => {
-      b.addEventListener("click", () => {
-        deckFilter = b.getAttribute("data-df");
-        deckIndex = 0;
-        cardFlipped = false;
-        renderTerms(container);
-      });
-    });
-
-    // Flashcard events
     const fc = document.getElementById("active-flashcard");
-    if (fc) {
-      fc.addEventListener("click", e => {
-        if (e.target.closest("button")) return;
-        cardFlipped = !cardFlipped;
-        renderTerms(container);
-      });
-    }
-    const flipNow = document.getElementById("btn-flip-now");
-    if (flipNow) {
-      flipNow.addEventListener("click", () => {
-        cardFlipped = true;
-        renderTerms(container);
-      });
-    }
-    const deck = getFilteredTerms();
-    const cur = deck[deckIndex];
+    if (fc) fc.addEventListener("click", e => {
+      if (e.target.closest("button")) return;
+      if (!cardFlipped && recallCountdown > 0) { Store.toast("Say the definition aloud first!"); return; }
+      cardFlipped = !cardFlipped;
+      renderTerms(container);
+    });
+    const fb = document.getElementById("btn-flip-card");
+    if (fb) fb.addEventListener("click", () => { cardFlipped = true; clearRecallTimer(); renderTerms(container); });
+
     ["btn-speak-term", "btn-speak-back"].forEach(id => {
       const b = document.getElementById(id);
-      if (b && cur) b.addEventListener("click", e => { e.stopPropagation(); Store.speak(cur.term); });
+      if (b && current) b.addEventListener("click", e => { e.stopPropagation(); Store.speak(current.term); });
     });
 
-    container.querySelectorAll("[data-rate]").forEach(b => {
-      b.addEventListener("click", () => {
-        if (!cur) return;
-        const q = b.getAttribute("data-rate");
-        Store.recordTermReview(cur.id, q);
-        cardFlipped = false;
-        if (q === "again") {
-          Store.toast("Added to Weak Queue for spaced review");
-          deckIndex = (deckIndex + 1) % Math.max(1, getFilteredTerms().length);
-        } else {
-          deckIndex = (deckIndex + 1) % Math.max(1, getFilteredTerms().length);
-        }
-        renderTerms(container);
-      });
-    });
-
-    const prevB = document.getElementById("btn-prev-card");
-    if (prevB) prevB.addEventListener("click", () => {
+    container.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => {
+      if (!current) return;
+      const q = b.getAttribute("data-rate");
+      Store.recordTermReview(current.id, q);
+      // ZERO-SKIP QUEUE LOGIC:
+      const finishedId = sessionQueue.shift();
+      if (q !== "good") {
+        // Loop back to the end of today's queue so she MUST pass it!
+        sessionQueue.push(finishedId);
+      }
       cardFlipped = false;
-      deckIndex = (deckIndex - 1 + deck.length) % Math.max(1, deck.length);
+      recallCountdown = 0;
+      clearRecallTimer();
       renderTerms(container);
-    });
-    const nextB = document.getElementById("btn-next-card");
-    if (nextB) nextB.addEventListener("click", () => {
-      cardFlipped = false;
-      deckIndex = (deckIndex + 1) % Math.max(1, deck.length);
-      renderTerms(container);
-    });
-    const markWarm = document.getElementById("btn-mark-warmup");
-    if (markWarm) markWarm.addEventListener("click", () => {
-      Store.setDayStep(state.activeDay, "warmup", true);
-      Store.toast("Day " + state.activeDay + " Key Terms block marked complete!");
+    }));
+
+    const rep = document.getElementById("btn-replay-day-cards");
+    if (rep) rep.addEventListener("click", () => { initSessionQueue(day, true); recallCountdown = 0; renderTerms(container); });
+
+    ["btn-to-stage2", "btn-to-stage2-b"].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener("click", () => window.GeoApp.navigate("labs", { labId: dayObj.labId }));
     });
 
-    // Duels bindings
-    container.querySelectorAll("[data-duel-pick]").forEach(b => {
-      b.addEventListener("click", () => {
-        const pick = Number(b.getAttribute("data-duel-pick"));
-        const d = window.GeoApp.DUELS[duelIdx % window.GeoApp.DUELS.length];
-        duelAnswered = pick;
-        if (pick === d.ans) {
-          duelStreak += 1;
-          Store.resolveMistake("duel:" + d.id);
-        } else {
-          duelStreak = 0;
-          Store.logMistake("duel:" + d.id, "Trap Duel", d.pair.join(" vs "), d.unit === 1 ? "climate_change" : "dev_aid", "Confused Opposite Concept");
-        }
-        renderTerms(container);
-      });
-    });
-    const nextDuel = document.getElementById("btn-next-duel");
-    if (nextDuel) nextDuel.addEventListener("click", () => {
-      duelIdx += 1;
-      duelAnswered = null;
+    container.querySelectorAll("[data-duel]").forEach(b => b.addEventListener("click", () => {
+      const d = window.GeoApp.DUELS[duelIdx % window.GeoApp.DUELS.length];
+      duelAnswered = Number(b.getAttribute("data-duel"));
+      if (duelAnswered === d.ans) {
+        duelStreak++;
+        state.duelCorrectCount = (state.duelCorrectCount || 0) + 1;
+        Store.resolveMistake("duel:" + d.id);
+        if (day === 9 && state.duelCorrectCount >= 3) Store.setDayStep(9, "warmup", true);
+        else Store.saveState();
+      } else {
+        duelStreak = 0;
+        Store.logMistake("duel:" + d.id, "Trap Duel", d.pair.join(" vs "), "general", "Confused Opposite Concept");
+      }
       renderTerms(container);
-    });
+    }));
+    const nd = document.getElementById("btn-next-duel");
+    if (nd) nd.addEventListener("click", () => { duelIdx++; duelAnswered = null; renderTerms(container); });
 
-    // Glossary bindings
-    const gs = document.getElementById("glossary-search");
-    if (gs) {
-      gs.addEventListener("input", () => {
-        glossaryQuery = gs.value;
-        const pos = gs.selectionStart;
-        renderTerms(container);
-        const gs2 = document.getElementById("glossary-search");
-        if (gs2) { gs2.focus(); gs2.setSelectionRange(pos, pos); }
-      });
-    }
-    container.querySelectorAll("[data-gu]").forEach(b => {
-      b.addEventListener("click", () => {
-        glossaryUnit = b.getAttribute("data-gu");
-        renderTerms(container);
-      });
-    });
-    container.querySelectorAll("[data-speak]").forEach(b => {
-      b.addEventListener("click", () => Store.speak(b.getAttribute("data-speak")));
-    });
+    const gq = document.getElementById("geo-gloss-q");
+    if (gq) gq.addEventListener("input", () => { glossaryQuery = gq.value; const pos = gq.selectionStart; renderTerms(container); const g2 = document.getElementById("geo-gloss-q"); if (g2) { g2.focus(); g2.setSelectionRange(pos, pos); } });
   }
 
   window.GeoApp.Views = window.GeoApp.Views || {};
   window.GeoApp.Views.renderTerms = renderTerms;
+  window.GeoApp.clearRecallTimer = clearRecallTimer;
 })();

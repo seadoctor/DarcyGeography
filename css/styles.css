@@ -990,3 +990,206 @@ h1, h2, h3, .font-serif {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+
+/* ==========================================================================
+   v2.0 Guided-Focus Journey, Stage Pipeline & Anti-Distraction Lock Styles
+   ========================================================================== */
+.journey-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 12px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-md);
+  margin-bottom: 18px;
+  box-shadow: var(--shadow-sm);
+}
+
+.journey-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 13px;
+  border-radius: var(--radius-pill);
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-elevated);
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.16s ease;
+  flex-shrink: 0;
+}
+
+.journey-node.done {
+  background: #E3F6EE;
+  border-color: #1B7F5E;
+  color: #0E4A35;
+}
+
+.journey-node.current {
+  background: var(--bg-primary);
+  border-color: var(--bg-primary);
+  color: #FFFFFF;
+  box-shadow: 0 3px 10px rgba(15, 35, 65, 0.22);
+}
+
+.journey-node.locked {
+  background: #F1F3F5;
+  border-color: #DCE1E7;
+  color: #93A0AE;
+  cursor: not-allowed;
+  opacity: 0.78;
+}
+
+.journey-arrow {
+  color: var(--border-strong);
+  font-size: 0.82rem;
+  flex-shrink: 0;
+}
+
+/* Vertical 4-Stage Sequential Pipeline */
+.stage-pipeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.stage-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border-light);
+  background: var(--bg-card);
+  transition: all 0.18s ease;
+}
+
+.stage-card.done {
+  border-color: #1B7F5E;
+  background: #F5FBF8;
+}
+
+.stage-card.active {
+  border-color: var(--bg-primary);
+  border-width: 2px;
+  background: #FFFFFF;
+  box-shadow: var(--shadow-md);
+}
+
+.stage-card.locked {
+  background: #F5F6F8;
+  border-color: #E0E4EA;
+  opacity: 0.68;
+}
+
+.stage-num-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  background: var(--bg-subtle);
+  color: var(--bg-primary);
+}
+
+.stage-card.done .stage-num-badge { background: #1B7F5E; color: #FFFFFF; }
+.stage-card.active .stage-num-badge { background: var(--bg-primary); color: #FFFFFF; }
+.stage-card.locked .stage-num-badge { background: #DCE1E7; color: #7C8A99; }
+
+/* Slim Guided Ribbon inside Stage Views */
+.guided-ribbon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: var(--bg-primary);
+  color: #FFFFFF;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+}
+
+.ribbon-dots {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.r-dot {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 700;
+}
+.r-dot.done { background: #4FD1A5; color: #082426; }
+.r-dot.active { background: #F2C14E; color: #161E31; }
+
+/* Stage / Day Complete Handoff Banner */
+.handoff-banner {
+  background: linear-gradient(135deg, #125E46 0%, #1B7F5E 100%);
+  color: #FFFFFF;
+  border-radius: 16px;
+  padding: 20px 22px;
+  margin: 16px 0;
+  box-shadow: var(--shadow-md);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.handoff-banner h3 { color: #FFFFFF; margin: 0 0 4px; }
+.handoff-banner p { color: #DFF7EE; margin: 0; font-size: 0.9rem; }
+
+/* Locked Nav Items */
+.nav-btn.locked-nav {
+  opacity: 0.48;
+}
+.tab-btn.locked-nav {
+  opacity: 0.44;
+}
+
+.parent-banner {
+  background: #FFF7E0;
+  border: 1.5px solid #D69E2E;
+  color: #744210;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  font-size: 0.85rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn:disabled {
+  opacity: 0.56;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+@media (max-width: 720px) {
+  .stage-card { flex-direction: column; align-items: stretch; }
+}
