@@ -11,7 +11,6 @@
     const r = Store.getOverallReadiness();
     const topics = Store.getTopicBreakdown();
     const openMistakes = state.mistakeLog.filter(m => !m.resolved);
-    const cb = Store.getClosedBookSummary();
 
     const tagCounts = {};
     Store.ERROR_TAGS.forEach(t => tagCounts[t] = 0);
@@ -139,35 +138,6 @@
       <!-- Parent Summary Box + Reset -->
 
       <!-- Parent / Tutor Guided-Lock Control -->
-      <!-- Closed-Book Focus & Study Habits Telemetry -->
-      <div class="card" style="border-left:4px solid ${cb.appSwitches === 0 && cb.pasteAttempts === 0 ? 'var(--accent-teal)' : 'var(--accent-sienna)'};">
-        <div class="flex-between mb-1">
-          <div>
-            <div class="section-kicker">Closed-Book Integrity &amp; Study Habits</div>
-            <h3 style="margin:0;">${cb.appSwitches === 0 && cb.pasteAttempts === 0 ? '🛡️ Verified Closed-Book Focus' : '⚠️ App-Switch / Paste Telemetry Logged'}</h3>
-          </div>
-          <span class="text-sm text-muted">Monitored during Stage 3 Drills &amp; Stage 4 Writing</span>
-        </div>
-        <div class="grid-4 mt-2">
-          <div style="background:var(--bg-subtle); border-radius:10px; padding:10px 12px; text-align:center;">
-            <div class="mono" style="font-size:1.35rem; font-weight:800; color:${cb.appSwitches ? 'var(--accent-sienna)' : 'var(--accent-teal)'};">${cb.appSwitches}</div>
-            <div class="text-sm text-muted">App Switches (${cb.awaySeconds}s)</div>
-          </div>
-          <div style="background:var(--bg-subtle); border-radius:10px; padding:10px 12px; text-align:center;">
-            <div class="mono" style="font-size:1.35rem; font-weight:800; color:${cb.pasteAttempts ? 'var(--accent-sienna)' : 'var(--accent-teal)'};">${cb.pasteAttempts}</div>
-            <div class="text-sm text-muted">Paste Blocked</div>
-          </div>
-          <div style="background:var(--bg-subtle); border-radius:10px; padding:10px 12px; text-align:center;">
-            <div class="mono" style="font-size:1.35rem; font-weight:800; color:${cb.fastCards > 3 ? 'var(--accent-sienna)' : 'var(--accent-teal)'};">${cb.fastCards}</div>
-            <div class="text-sm text-muted">Fast Cards (&lt;6s)</div>
-          </div>
-          <div style="background:var(--bg-subtle); border-radius:10px; padding:10px 12px; text-align:center;">
-            <div class="mono" style="font-size:1.35rem; font-weight:800;">${cb.avgMcqSec ? cb.avgMcqSec + 's' : '—'}</div>
-            <div class="text-sm text-muted">Avg MCQ Time</div>
-          </div>
-        </div>
-      </div>
-
       <div class="card" style="border-left:4px solid var(--accent-gold);">
         <div class="flex-between">
           <div>

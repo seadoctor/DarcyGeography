@@ -1,20 +1,49 @@
 (function () {
   window.GeoApp = window.GeoApp || {};
-  let qOpenedId = null, qOpenedAt = 0, qPaceId = null;
-  function clearQPace() { if (qPaceId) { clearInterval(qPaceId); qPaceId = null; } }
 
   let mode = "mcq";
   let queueDay = null;
   let mcqQueue = [];
   let mcqAnswered = null;
+  let optionOrders = {};
+  let readPauseSec = 0, readPauseTid = null, qShownAt = Date.now();
   let clozeIdx = 0, clozeChecked = false, clozeSelections = {};
 
   let mockQueue = [], mockAnswers = {}, mockSubmitted = false, mockSecondsLeft = 0, mockTimerId = null;
 
   function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
-  function clearMockTimer() { clearQPace(); window.GeoApp.currentActiveMcqId = null; if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; } }
+  function clearReadPause() { if (readPauseTid) { clearInterval(readPauseTid); readPauseTid = null; } }
+  function clearMockTimer() {
+    clearReadPause();
+    if (mockTimerId) { clearInterval(mockTimerId); mockTimerId = null; }
+  }
   function fmt(sec) { return String(Math.floor(sec/60)).padStart(2,"0") + ":" + String(sec%60).padStart(2,"0"); }
   function shuffle(arr) { const a = arr.slice(); for (let i=a.length-1; i>0; i--) { const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+  function getOptionOrder(q) {
+    if (!optionOrders[q.id] || optionOrders[q.id].length !== q.options.length) {
+      optionOrders[q.id] = shuffle(q.options.map((_, i) => i));
+    }
+    return optionOrders[q.id];
+  }
+
+  function startReadPause() {
+    clearReadPause();
+    qShownAt = Date.now();
+    readPauseSec = 3;
+    readPauseTid = setInterval(() => {
+      readPauseSec = Math.max(0, readPauseSec - 1);
+      const banner = document.getElementById("mcq-read-banner");
+      const btns = document.querySelectorAll("[data-ans]");
+      if (readPauseSec === 0) {
+        clearReadPause();
+        if (banner) banner.style.display = "none";
+        btns.forEach(b => { b.disabled = false; });
+      } else {
+        if (banner) banner.innerHTML = `<span>👀 Read the question and all 4 options carefully before choosing…</span><span class="mono">${readPauseSec}s</span>`;
+      }
+    }, 1000);
+  }
 
   function initMcqQueue(day, includeAll) {
     const all = window.GeoApp.MCQS || [];
@@ -23,7 +52,10 @@
     const today = all.filter(q => q.day === day);
     const pending = today.filter(q => !(state.quizResults[q.id] && state.quizResults[q.id].correct));
     mcqQueue = (includeAll ? today : pending).map(q => q.id);
+    optionOrders = {};
     mcqAnswered = null;
+    readPauseSec = 0;
+    clearReadPause();
   }
 
   function startTimedSession(type, container) {
@@ -54,7 +86,6 @@
     const state = Store.getState();
     mockQueue.forEach(q => {
       const ok = mockAnswers[q.id] === q.ans;
-      clearQPace(); if (qOpenedAt) Store.recordMcqTiming(q.id, Math.round((Date.now() - qOpenedAt) / 1000)); qOpenedId = null;
       Store.recordQuizAnswer(q, ok, ok ? "" : "Incomplete Causal Chain");
     });
     if (!state.mockSubmittedDays) state.mockSubmittedDays = {};
@@ -94,8 +125,7 @@
           <p>${day === 9 ? "Timed Mock submitted!" : `All ${dayMcqs.length} Day ${day} exam MCQs answered accurately.`} Stage 4 (Exam Writing) is now unlocked.</p>
         </div>
         <button class="btn btn-gold" id="btn-to-stage4">Continue to Stage 4: Exam Writing →</button>
-      </div>
-    ` : "";
+      </div>` : "";
 
     let body = "";
     if (mode === "mcq") {
@@ -104,41 +134,41 @@
       const res = q ? state.quizResults[q.id] : null;
       const curTag = (res && res.lastErrorTag) || "Confused Opposite Concept";
       const letters = ["A", "B", "C", "D"];
-      clearQPace();
-      if (q && mcqAnswered === null) {
-        window.GeoApp.currentActiveMcqId = q.id;
-        if (qOpenedId !== q.id) { qOpenedId = q.id; qOpenedAt = Date.now(); }
-        qPaceId = setInterval(() => {
-          const el = document.getElementById("mcq-pace-chip");
-          if (el) el.textContent = "⏱ " + Math.round((Date.now() - qOpenedAt) / 1000) + "s · Closed-Book";
-        }, 1000);
-      } else {
-        window.GeoApp.currentActiveMcqId = null;
-      }
       const pct = dayMcqs.length ? Math.round((dayCorrect / dayMcqs.length) * 100) : 100;
+
+      if (q && mcqAnswered === null && !readPauseTid && readPauseSec === 0) {
+        startReadPause();
+      } else if (!q || mcqAnswered !== null) {
+        clearReadPause();
+      }
+
+      const ord = q ? getOptionOrder(q) : [];
 
       body = `
         <div class="card">
           <div class="flex-between mb-1">
             <div>
               <span class="pill pill-navy">Day ${day} Verification Queue</span>
-              <span class="text-sm text-muted" style="margin-left:8px;">Missed questions automatically loop back so every misconception is fixed!</span>
+              <span class="text-sm text-muted" style="margin-left:8px;">Options are shuffled &amp; missed questions loop back until mastered!</span>
             </div>
             <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayCorrect} / ${dayMcqs.length} Correct</span>
           </div>
           <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${pct}%;"></div></div>
 
           ${q ? `
-            <div class="flex-between mb-1"><span class="pill pill-navy">Unit ${q.unit} · Day ${q.day}</span><span class="pill pill-gold mono" id="mcq-pace-chip">⏱ 0s · Closed-Book</span></div>
+            <span class="pill pill-navy mb-1">Unit ${q.unit} · Day ${q.day}</span>
             <h3 style="font-size:1.16rem; line-height:1.42; margin:8px 0 12px;">${esc(q.q)}</h3>
+            ${mcqAnswered === null && readPauseSec > 0 ? `<div class="read-pause-banner" id="mcq-read-banner"><span>👀 Read the question and all 4 options carefully before choosing…</span><span class="mono">${readPauseSec}s</span></div>` : ""}
             <div class="option-list">
-              ${q.options.map((op, i) => {
+              ${ord.map((origIdx, dispIdx) => {
+                const op = q.options[origIdx];
                 let cls = "option-btn";
                 if (mcqAnswered !== null) {
-                  if (i === q.ans) cls += " correct";
-                  else if (i === mcqAnswered && i !== q.ans) cls += " wrong";
+                  if (origIdx === q.ans) cls += " correct";
+                  else if (origIdx === mcqAnswered && origIdx !== q.ans) cls += " wrong";
                 }
-                return `<button class="${cls}" data-ans="${i}" ${mcqAnswered !== null ? 'disabled' : ''}><span class="option-letter">${letters[i]}</span><span>${esc(op)}</span></button>`;
+                const dis = mcqAnswered !== null || readPauseSec > 0;
+                return `<button class="${cls}" data-ans="${origIdx}" ${dis ? 'disabled' : ''}><span class="option-letter">${letters[dispIdx]}</span><span>${esc(op)}</span></button>`;
               }).join("")}
             </div>
 
@@ -154,8 +184,7 @@
               </div>
               <div class="mt-2" style="text-align:right;">
                 <button class="btn btn-primary" id="btn-mcq-advance">${mcqQueue.length > 1 || mcqAnswered !== q.ans ? 'Next Question →' : 'Finish Stage 3 →'}</button>
-              </div>
-            ` : ""}
+              </div>` : ""}
           ` : `
             <div style="text-align:center; padding:26px 14px;">
               <h3 style="margin-bottom:6px;">🎉 All Day ${day} Exam Questions Mastered!</h3>
@@ -164,11 +193,11 @@
                 <button class="btn btn-outline btn-sm" id="btn-replay-mcq">Practice Day ${day} Again</button>
                 <button class="btn btn-primary" id="btn-to-stage4-b">Continue to Stage 4: Exam Writing →</button>
               </div>
-            </div>
-          `}
+            </div>`}
         </div>
       `;
     } else if (mode === "cloze") {
+      clearReadPause();
       const clozes = window.GeoApp.CLOZES || [];
       const c = clozes[clozeIdx] || clozes[0];
       const total = c.segments.filter(s => s.blank !== undefined).length;
@@ -196,6 +225,7 @@
         </div>
       `;
     } else {
+      clearReadPause();
       if (!mockQueue.length) startTimedSession(mode, container);
       const answered = Object.keys(mockAnswers).length;
       let score = 0;
@@ -213,11 +243,13 @@
           ${mockSubmitted ? `<div style="background:${pct>=75?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; padding:16px; border-radius:12px; margin-bottom:14px;"><h3 style="margin:0 0 4px;">Final Score: ${score}/${mockQueue.length} (${pct}%)</h3><div class="text-sm">${pct>=80?'🏆 Strong mastery!':'📌 Review every red explanation below.'}</div></div>` : ""}
           ${mockQueue.map((q, i) => {
             const pk = mockAnswers[q.id];
+            const ord = getOptionOrder(q);
             return `
               <div style="border:1px solid var(--border-light); border-radius:12px; padding:13px 15px; margin-bottom:10px; background:#FDFCF9;">
                 <strong style="color:var(--bg-navy);">Q${i+1}. ${esc(q.q)}</strong>
                 <div class="option-list" style="margin:8px 0 4px;">
-                  ${q.options.map((op, oi) => {
+                  ${ord.map(oi => {
+                    const op = q.options[oi];
                     let cls = "option-btn";
                     if (mockSubmitted) { if (oi === q.ans) cls += " correct"; else if (oi === pk) cls += " wrong"; }
                     const st = (!mockSubmitted && pk === oi) ? "border-color:var(--bg-navy); background:var(--bg-navy-soft); font-weight:700;" : "";
@@ -257,10 +289,12 @@
     }));
 
     container.querySelectorAll("[data-ans]").forEach(b => b.addEventListener("click", () => {
+      if (readPauseSec > 0) return;
       const q = (window.GeoApp.MCQS || []).find(x => x.id === mcqQueue[0]);
       if (!q) return;
       mcqAnswered = Number(b.getAttribute("data-ans"));
-      Store.recordQuizAnswer(q, mcqAnswered === q.ans, mcqAnswered === q.ans ? "" : "Confused Opposite Concept");
+      clearReadPause();
+      Store.recordQuizAnswer(q, mcqAnswered === q.ans, mcqAnswered === q.ans ? "" : "Confused Opposite Concept", Date.now() - qShownAt);
       renderPractice(container);
     }));
     container.querySelectorAll("[data-etag]").forEach(b => b.addEventListener("click", () => {
@@ -273,8 +307,11 @@
     if (adv) adv.addEventListener("click", () => {
       const q = (window.GeoApp.MCQS || []).find(x => x.id === mcqQueue[0]);
       const id = mcqQueue.shift();
-      if (q && mcqAnswered !== q.ans) mcqQueue.push(id);
-      mcqAnswered = null;
+      if (q && mcqAnswered !== q.ans) {
+        delete optionOrders[id];
+        mcqQueue.push(id);
+      }
+      mcqAnswered = null; readPauseSec = 0; clearReadPause();
       renderPractice(container);
     });
     const rep = document.getElementById("btn-replay-mcq");

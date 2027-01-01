@@ -3,45 +3,20 @@
 
   let subMode = "deck";
   let queueDay = null;
-  let sessionQueue = [];     // array of term IDs for current guided session
-  let sessionTotal = 0;
+  let sessionQueue = [];
   let cardFlipped = false;
-  let recallCountdown = 0;
-  let recallTimerId = null;
-  let backCountdown = 0;
-  let backTimerId = null;
-  let cardOpenedAt = 0;
-  let cardOpenedId = null;
+  let recallCountdown = 0, backCountdown = 0, recallTimerId = null, cardShownAt = 0;
   let duelIdx = 0, duelStreak = 0, duelAnswered = null;
   let glossaryQuery = "";
 
   function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function clearRecallTimer() { if (recallTimerId) { clearInterval(recallTimerId); recallTimerId = null; } }
 
-  function clearRecallTimer() {
-    if (recallTimerId) { clearInterval(recallTimerId); recallTimerId = null; }
-    if (backTimerId) { clearInterval(backTimerId); backTimerId = null; }
-  }
-
-  function startBackCountdown() {
-    if (backTimerId) { clearInterval(backTimerId); backTimerId = null; }
-    backCountdown = 2;
-    backTimerId = setInterval(() => {
-      backCountdown = Math.max(0, backCountdown - 1);
-      const btns = document.querySelectorAll("[data-rate]");
-      const bHint = document.getElementById("back-check-hint");
-      if (backCountdown === 0) {
-        clearInterval(backTimerId); backTimerId = null;
-        btns.forEach(b => b.disabled = false);
-        if (bHint) bHint.textContent = "Honest check complete — rate how accurately you recalled it:";
-      } else {
-        if (bHint) bHint.textContent = `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)`;
-      }
-    }, 1000);
-  }
-
-  function startRecallCountdown() {
+  function startFrontCountdown() {
     clearRecallTimer();
-    recallCountdown = 3; // 3-second gentle active recall pause
+    recallCountdown = 3;
+    backCountdown = 0;
+    cardShownAt = Date.now();
     recallTimerId = setInterval(() => {
       recallCountdown = Math.max(0, recallCountdown - 1);
       const btn = document.getElementById("btn-flip-card");
@@ -52,6 +27,23 @@
         if (hint) hint.textContent = "Ready — tap to check your spoken definition!";
       } else {
         if (btn) btn.textContent = `Say definition aloud first… (${recallCountdown}s)`;
+      }
+    }, 1000);
+  }
+
+  function startBackCountdown() {
+    clearRecallTimer();
+    backCountdown = 2;
+    recallTimerId = setInterval(() => {
+      backCountdown = Math.max(0, backCountdown - 1);
+      const btns = document.querySelectorAll("[data-rate]");
+      const bHint = document.getElementById("geo-back-hint");
+      if (backCountdown === 0) {
+        clearRecallTimer();
+        btns.forEach(b => { b.disabled = false; });
+        if (bHint) bHint.textContent = "Now rate honestly — tap Needs Practice if you missed key words!";
+      } else {
+        if (bHint) bHint.textContent = `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)`;
       }
     }, 1000);
   }
@@ -71,8 +63,8 @@
       list = forceAll ? todayAll : weakPrev.concat(todayPending);
     }
     sessionQueue = list.map(t => t.id);
-    sessionTotal = Math.max(sessionQueue.length, terms.filter(t => t.day === day).length);
     cardFlipped = false;
+    recallCountdown = 0; backCountdown = 0; cardShownAt = 0;
   }
 
   function renderTerms(container, opts) {
@@ -94,19 +86,13 @@
     const curId = sessionQueue[0];
     const current = curId ? (window.GeoApp.TERMS || []).find(t => t.id === curId) : null;
 
-    if (subMode === "deck" && current) {
-      if (cardOpenedId !== current.id) { cardOpenedId = current.id; cardOpenedAt = Date.now(); }
-      if (!cardFlipped && !recallTimerId && recallCountdown === 0) {
-        startRecallCountdown();
-      } else if (cardFlipped && !backTimerId && backCountdown === 0 && !document.querySelector("[data-rate]:not([disabled])")) {
-        // handled on flip click
-      }
-    } else {
+    if (subMode === "deck" && current && !cardFlipped && !recallTimerId && recallCountdown === 0 && cardShownAt === 0) {
+      startFrontCountdown();
+    } else if (!current || subMode !== "deck") {
       clearRecallTimer();
     }
 
     const ribbon = window.GeoApp.renderGuidedRibbon(0, "Active-Recall Key Terms");
-
     const handoff = stageDone ? `
       <div class="handoff-banner">
         <div>
@@ -114,14 +100,14 @@
           <p>Great active recall! Stage 2 (Visual Geo-Lab) is now unlocked.</p>
         </div>
         <button class="btn btn-gold" id="btn-to-stage2">Continue to Stage 2: Visual Lab →</button>
-      </div>
-    ` : "";
+      </div>` : "";
 
     let body = "";
     if (subMode === "deck") {
       const donePct = dayTerms.length ? Math.round((masteredToday / dayTerms.length) * 100) : (stageDone ? 100 : 0);
       body = `
         <div class="card">
+          <div class="noshots-tip">💡 <strong>No need to screenshot:</strong> You can check the <em>Unlocked Glossary</em> tab anytime between stages — then keep Stage 3 &amp; 4 closed-book to train real exam memory!</div>
           <div class="flex-between mb-1">
             <div>
               <span class="pill pill-navy">Day ${day} Focused Queue</span>
@@ -130,9 +116,6 @@
             <span class="mono" style="font-weight:700; color:var(--bg-navy);">${dayTerms.length ? `${masteredToday} / ${dayTerms.length} Mastered` : `${sessionQueue.length} Remaining`}</span>
           </div>
           <div class="bar-track mb-2"><div class="bar-fill teal" style="width:${donePct}%;"></div></div>
-          <div class="reassure-strip">
-            <span>💡 <strong>No need to screenshot!</strong> You can review the Unlocked Glossary anytime between stages — train your brain to recall aloud here.</span>
-          </div>
 
           ${current ? `
             <div class="flashcard-stage">
@@ -151,7 +134,7 @@
                   </div>
                   <div class="flex-between text-muted text-sm">
                     <span id="recall-hint">${recallCountdown > 0 ? "Pause & recall the key words aloud…" : "Ready — tap to check your spoken definition!"}</span>
-                    <span>5-Second Rule</span>
+                    <span>Active Recall</span>
                   </div>
                 </div>
 
@@ -165,7 +148,7 @@
                     <p style="margin:4px 0 12px; font-size:0.98rem;">${esc(current.def)}</p>
                     <div class="trap-callout"><strong>⚠️ Examiner Trap:</strong> ${esc(current.trap)}</div>
                   </div>
-                  <div class="text-muted text-sm">Be honest! If you missed key words, tap Needs Practice so it loops back.</div>
+                  <div id="geo-back-hint" class="text-muted text-sm">${backCountdown > 0 ? `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)` : "Now rate honestly — tap Needs Practice if you missed key words!"}</div>
                 </div>
               </div>
             </div>
@@ -176,7 +159,6 @@
                   ${recallCountdown > 0 ? `Say definition aloud first… (${recallCountdown}s)` : 'Flip to Check Answer'}
                 </button>
               ` : `
-                <div style="width:100%; text-align:center; font-size:0.82rem; font-weight:600; color:var(--ink-secondary); margin-bottom:2px;" id="back-check-hint">${backCountdown > 0 ? `Read the full-mark definition & examiner trap carefully… (${backCountdown}s)` : 'Honest check complete — rate how accurately you recalled it:'}</div>
                 <button class="btn btn-accent" data-rate="again" ${backCountdown > 0 ? 'disabled' : ''}>✕ Needs Practice (Loop Back)</button>
                 <button class="btn btn-gold" data-rate="hard" ${backCountdown > 0 ? 'disabled' : ''}>◐ Almost There (Loop Back)</button>
                 <button class="btn btn-teal" data-rate="good" ${backCountdown > 0 ? 'disabled' : ''}>✓ Said It Accurately</button>
@@ -190,8 +172,7 @@
                 <button class="btn btn-outline btn-sm" id="btn-replay-day-cards">Review Day ${day} Cards Again</button>
                 <button class="btn btn-primary" id="btn-to-stage2-b">Proceed to Stage 2: Visual Lab →</button>
               </div>
-            </div>
-          `}
+            </div>`}
         </div>
       `;
     } else if (subMode === "duels") {
@@ -212,11 +193,10 @@
             }).join("")}
           </div>
           ${duelAnswered !== null ? `
-            <div class="mt-2 ${duelAnswered===d.ans?'markscheme-callout':'trap-callout'}" style="background:${duelAnswered===d.ans?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; padding:12px 15px; border-radius:10px;">
+            <div class="mt-2" style="background:${duelAnswered===d.ans?'var(--accent-teal-soft)':'var(--accent-sienna-soft)'}; border-left:4px solid ${duelAnswered===d.ans?'var(--accent-teal)':'var(--accent-sienna)'}; padding:12px 15px; border-radius:0 10px 10px 0;">
               <strong>${duelAnswered===d.ans?'✓ Spot-on!':'✕ Careful:'}</strong> ${esc(d.why)}
             </div>
-            <div class="mt-2" style="text-align:right;"><button class="btn btn-primary btn-sm" id="btn-next-duel">Next Pair →</button></div>
-          ` : ""}
+            <div class="mt-2" style="text-align:right;"><button class="btn btn-primary btn-sm" id="btn-next-duel">Next Pair →</button></div>` : ""}
         </div>
       `;
     } else {
@@ -255,19 +235,16 @@
       ${body}
     `;
 
-    container.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => { clearRecallTimer(); recallCountdown = 0; subMode = b.getAttribute("data-sub"); renderTerms(container); }));
+    container.querySelectorAll("[data-sub]").forEach(b => b.addEventListener("click", () => { clearRecallTimer(); recallCountdown = 0; backCountdown = 0; cardShownAt = 0; subMode = b.getAttribute("data-sub"); renderTerms(container); }));
 
     const fc = document.getElementById("active-flashcard");
     if (fc) fc.addEventListener("click", e => {
       if (e.target.closest("button")) return;
       if (!cardFlipped && recallCountdown > 0) { Store.toast("Say the definition aloud first!"); return; }
-      cardFlipped = !cardFlipped;
-      clearRecallTimer();
-      if (cardFlipped) startBackCountdown();
-      renderTerms(container);
+      if (!cardFlipped) { cardFlipped = true; startBackCountdown(); renderTerms(container); }
     });
     const fb = document.getElementById("btn-flip-card");
-    if (fb) fb.addEventListener("click", () => { cardFlipped = true; clearRecallTimer(); startBackCountdown(); renderTerms(container); });
+    if (fb) fb.addEventListener("click", () => { cardFlipped = true; startBackCountdown(); renderTerms(container); });
 
     ["btn-speak-term", "btn-speak-back"].forEach(id => {
       const b = document.getElementById(id);
@@ -275,28 +252,18 @@
     });
 
     container.querySelectorAll("[data-rate]").forEach(b => b.addEventListener("click", () => {
-      if (!current) return;
+      if (!current || backCountdown > 0) return;
       const q = b.getAttribute("data-rate");
-      if (q === "good" && cardOpenedAt && (Date.now() - cardOpenedAt) < 6000) {
-        Store.recordFastCard(day);
-      }
-      cardOpenedId = null;
-      backCountdown = 0;
-      Store.recordTermReview(current.id, q);
-      // ZERO-SKIP QUEUE LOGIC:
+      const elapsed = cardShownAt ? (Date.now() - cardShownAt) : 7000;
+      Store.recordTermReview(current.id, q, elapsed);
       const finishedId = sessionQueue.shift();
-      if (q !== "good") {
-        // Loop back to the end of today's queue so she MUST pass it!
-        sessionQueue.push(finishedId);
-      }
-      cardFlipped = false;
-      recallCountdown = 0;
-      clearRecallTimer();
+      if (q !== "good") sessionQueue.push(finishedId);
+      cardFlipped = false; recallCountdown = 0; backCountdown = 0; cardShownAt = 0; clearRecallTimer();
       renderTerms(container);
     }));
 
     const rep = document.getElementById("btn-replay-day-cards");
-    if (rep) rep.addEventListener("click", () => { initSessionQueue(day, true); recallCountdown = 0; renderTerms(container); });
+    if (rep) rep.addEventListener("click", () => { initSessionQueue(day, true); cardShownAt = 0; renderTerms(container); });
 
     ["btn-to-stage2", "btn-to-stage2-b"].forEach(id => {
       const b = document.getElementById(id);

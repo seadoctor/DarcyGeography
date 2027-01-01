@@ -241,7 +241,7 @@
             <div class="flex-wrap">
               <span class="pill pill-teal mono">${totalCorrect} / 15 Verified</span>
               <button class="btn btn-sm btn-primary" id="btn-check-dtm">Check All 15</button>
-              <button class="btn btn-sm btn-outline" id="btn-fill-dtm">Show Answers</button>
+              <button class="btn btn-sm btn-outline" id="btn-fill-dtm" ${(state.dtmCheckedOnce || state.parentFreeMode) ? "" : "disabled title=\"Try at least 8 rows and click Check All 15 first\""}>${(state.dtmCheckedOnce || state.parentFreeMode) ? "Show Answers" : "🔒 Check First"}</button>
             </div>
           </div>
           <div class="data-table-wrap">
@@ -415,7 +415,7 @@
     });
 
     // Track genuine interactive clicks inside the lab
-    container.querySelectorAll("[data-rm],[data-pm],.uk-airmass,.gac-band,[data-city],[data-cq],.dtm-stage-col,[data-pyr],[data-af],[data-aid],#btn-check-dtm").forEach(el => {
+    container.querySelectorAll("[data-rm],[data-pm],.uk-airmass,.gac-band,[data-city],[data-cq],.dtm-stage-col,[data-pyr],[data-af],[data-aid]").forEach(el => {
       el.addEventListener("click", () => { Store.recordLabInteraction(state.activeDay); }, true);
     });
 
@@ -438,6 +438,18 @@
     if (checkDtm) {
       checkDtm.addEventListener("click", () => {
         let score = 0;
+        let attempted = 0;
+        LABS.dtmCountries.forEach(c => {
+          const niEl = container.querySelector(`[data-dtm-ni="${c.id}"]`);
+          const stEl = container.querySelector(`[data-dtm-st="${c.id}"]`);
+          if ((niEl && niEl.value.trim() !== "") || (stEl && stEl.value !== "")) attempted++;
+        });
+        if (!state.parentFreeMode && attempted < 8) {
+          Store.toast(`Try filling at least 8 of the 15 countries first (${attempted}/8 filled)!`);
+          return;
+        }
+        state.dtmCheckedOnce = true;
+        Store.recordLabInteraction(state.activeDay);
         LABS.dtmCountries.forEach(c => {
           const niEl = container.querySelector(`[data-dtm-ni="${c.id}"]`);
           const stEl = container.querySelector(`[data-dtm-st="${c.id}"]`);
